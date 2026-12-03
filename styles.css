@@ -456,6 +456,22 @@ p { margin: 0; }
 .sheet.dragging { animation: none; transition: none; }
 @keyframes sheetIn { from { transform: translateY(100%); } }
 @keyframes sheetOut { to { transform: translateY(100%); } }
+/* Raffle details overlay (940:5172 …): coin overlaps the sheet's top edge */
+.sheet.raffle-info { overflow: visible; background: #F8F8F8; }
+.ri-coin {
+  position: absolute; left: 50%; top: -60px; width: 120px; height: 120px; margin-left: -60.5px;
+  animation: riCoin .6s var(--bouncy) .12s both;
+}
+.ri-coin img { width: 100%; height: 100%; object-fit: cover; }
+.ri-coin.round img { border-radius: 50%; }
+.ri-coin.big { top: -63px; filter: drop-shadow(3px 9px 10.65px rgba(0,0,0,.25)); }
+@keyframes riCoin { from { transform: translateY(30px) scale(.5) rotate(-20deg); opacity: 0; } }
+.ri-body { display: flex; flex-direction: column; gap: 24px; padding: 10px 16px 24px; }
+.ri-text { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 100px; text-align: center; }
+.ri-text h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.18px; color: #222; }
+.ri-date { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: -.14px; color: #717171; }
+.ri-text p { font-size: 12px; letter-spacing: -.12px; color: #6C6C6C; }
+
 .grabber { display: flex; justify-content: center; padding-bottom: 11px; }
 .grabber i { width: 40px; height: 5px; border-radius: 3px; background: var(--grabber); }
 

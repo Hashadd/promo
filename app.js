@@ -400,7 +400,28 @@
     { icon: "svc_utilities", title: "Pay utilities", sub: "Electricity, gas, water, Sahl, installments", reward: "units", done: "BILL PAID", boost: true },
     { icon: "svc_remittance", title: "Receive remittance", sub: "International remittance", reward: "cash", done: "REMITTANCE RECEIVED", boost: true },
   ];
+  // Raffle details overlays (940:5172 500K / 940:5157 1M / 940:5142 1.5M / 940:5011 2M)
+  const RAFFLE_INFO = {
+    k500: { amount: "EGP 500,000", date: "Jan 7, 2027", coin: "coin_500k", round: true },
+    m1: { amount: "EGP 1,000,000", date: "Jan 14, 2027", coin: "coin_1m" },
+    m15: { amount: "EGP 1,500,000", date: "Jan 21, 2027", coin: "coin_15m" },
+    m2: { amount: "EGP 2,000,000", date: "Jan 28, 2027", coin: "coin_2m_full", big: true },
+  };
+  const raffleInfoHTML = (tier) => {
+    const r = RAFFLE_INFO[tier];
+    return `
+      <div class="ri-coin ${r.round ? "round" : ""} ${r.big ? "big" : ""}"><img src="${IMG}${r.coin}.webp" alt=""></div>
+      <div class="ri-body">
+        <div class="ri-text">
+          <h2>${r.amount} Mega Gift</h2>
+          <div class="ri-date">${art("activeDays", 24, "ri-cal")}<span>${r.date}</span></div>
+          <p>Complete 30 active days and enter the raffle with a big chance to win ${r.amount} with Vodafone Cash</p>
+        </div>
+        ${cta("Make a transaction", "raffleTx")}
+      </div>`;
+  };
   const sheetHTML = (sh) => {
+    if (sh.kind === "raffleInfo") return raffleInfoHTML(sh.src);
     const grab = `<div class="grabber"><i></i></div>`;
     if (sh.kind === "congratsGift" || sh.kind === "congratsCash") {
       const cash = sh.kind === "congratsCash";
@@ -438,7 +459,7 @@
     scrim.className = "scrim";
     scrim.dataset.act = "dismissSheet";
     const sheet = document.createElement("div");
-    sheet.className = "sheet" + (kind.startsWith("congrats") ? " white" : "");
+    sheet.className = "sheet" + (kind.startsWith("congrats") ? " white" : "") + (kind === "raffleInfo" ? " raffle-info" : "");
     sheet.setAttribute("role", "dialog");
     sheet.innerHTML = sheetHTML(state.sheet);
     app.append(scrim, sheet);
@@ -699,7 +720,12 @@
       if (navigator.vibrate) navigator.vibrate([12, 40, 12]);
       t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake");
     },
-    raffle(t) { push({ s: "raffle", tier: t.dataset.tier }); },
+    raffle(t) { present("raffleInfo", t.dataset.tier); },
+    raffleTx() {
+      // Close the raffle details, then open the transaction sheet.
+      dismissSheet();
+      setTimeout(() => present(weekDone() ? "alreadyCollected" : "transactions"), reduceMotion ? 0 : 240);
+    },
     booster() { present("booster"); },
     root: goRoot,
     rule(t) {
@@ -769,6 +795,11 @@
     landingRaffle2m: () => { state.raffleLevel = 4; return [{ s: "landing" }]; },
     sheetTransactions: () => { pendingSheet = ["transactions"]; return [{ s: "landing" }]; },
     sheetBooster: () => { pendingSheet = ["booster"]; return [{ s: "landing" }]; },
+    // Raffle details overlays (tap a coin in the Mega Gifts card)
+    raffleInfo500k: () => { pendingSheet = ["raffleInfo", "k500"]; return [{ s: "landing" }]; },
+    raffleInfo1m: () => { pendingSheet = ["raffleInfo", "m1"]; return [{ s: "landing" }]; },
+    raffleInfo15m: () => { pendingSheet = ["raffleInfo", "m15"]; return [{ s: "landing" }]; },
+    raffleInfo2m: () => { pendingSheet = ["raffleInfo", "m2"]; return [{ s: "landing" }]; },
     sheetCollected: () => { state.raffleLevel = 4; pendingSheet = ["alreadyCollected"]; return [{ s: "landing" }]; },
     processing: () => [{ s: "landing" }, { s: "processing", kind: "cash" }],
     celebrationCash: () => { state.raffleLevel = 1; return [{ s: "landing" }, { s: "celebration", kind: "cash", tier: "k500" }]; },
@@ -823,7 +854,7 @@
 
   // Warm the image cache for the next screens.
   window.addEventListener("load", () => {
-    ["bg_landing.webp", "flame.webp", "coin_mega.webp", "bg_celebration_red.webp", "money_stack.webp", "sim_stack.webp", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp"]
+    ["bg_landing.webp", "flame.webp", "coin_mega.webp", "bg_celebration_red.webp", "money_stack.webp", "sim_stack.webp", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp", "coin_2m_full.webp"]
       .forEach((f) => { const i = new Image(); i.src = IMG + f; });
   });
 })();
