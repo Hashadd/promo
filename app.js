@@ -44,6 +44,7 @@
     rocket: ["rocket", 137.46, 112.75, -17.96, -6.82],
     sim: ["sim_stack", 146.67, 120.3, -20.49, -9.01],
     money: ["money_stack", 146.67, 120.3, -20.49, -9.01],
+    emoney: ["wallet_emoney", 146.67, 120.3, -20.49, -9.01],
     flame: ["flame", 137.48, 112.76, -18.74, -3.59],
     activeDays: ["active_days_icon", 117.5, 117.5, -8.75, -4.41],
   };
@@ -150,20 +151,20 @@
 
   // Landing (907:2247)
   const STEPS = () => [
-    { label: ["200", "units"], money: false, h: 20 },
-    { label: ["500", "units"], money: false, h: 31 },
-    { label: ["700", "units"], money: false, h: 42 },
-    { label: ["1000", "units"], money: false, h: 54 },
-    { label: ["EGP", "5"], money: true, h: 64 },
-    { label: ["EGP", "10"], money: true, h: 75 },
-    { label: ["EGP", "15"], money: true, h: 85 },
+    { label: ["200", "units"], icon: "sim", h: 20 },
+    { label: ["500", "units"], icon: "sim", h: 31 },
+    { label: ["700", "units"], icon: "sim", h: 42 },
+    { label: ["1000", "eMoney"], icon: "emoney", h: 54 },
+    { label: ["EGP", "5"], icon: "money", h: 64 },
+    { label: ["EGP", "10"], icon: "money", h: 75 },
+    { label: ["EGP", "15"], icon: "money", h: 85 },
   ].map((s, i) => ({ ...s, done: i < daysDone() }));
   // "Raffle" component (921:2864): grey locked medallion → coloured once that tier is unlocked.
   const MEDALS = [
-    { grey: "medal_500k", color: "coin_500k", date: "7 Jan", tier: "k500" },
-    { grey: "medal_1m", color: "coin_1m", date: "14 Jan", tier: "m1" },
-    { grey: "medal_15m", color: "coin_15m", date: "21 Jan", tier: "m15" },
-    { grey: "medal_2m", color: "coin_2m", date: "28 Jan", tier: "m2", big: true },
+    { grey: "medal_500k", color: "coin_500k", date: "5 days", tier: "k500" },
+    { grey: "medal_1m", color: "coin_1m", date: "10 days", tier: "m1" },
+    { grey: "medal_15m", color: "coin_15m", date: "15 days", tier: "m15" },
+    { grey: "medal_2m", color: "coin_2m", date: "20 days", tier: "m2", big: true },
   ];
   /** Red track fill per variant, in pt on the 319pt track (None, 500k, 1M, 1.5M, 2M). */
   const RAFFLE_FILL = [28, 68, 136, 213, 294];
@@ -173,7 +174,7 @@
     return `<img class="coinimg color ${m.tier === "k500" ? "round" : ""}" src="${IMG}${m.color}.webp" alt="">`;
   };
   const raffleChip = () => {
-    if (state.raffleLevel === 0) return `${7 - daysDone()} days to EGP 500K`;
+    if (state.raffleLevel === 0) { const n = Math.max(5 - daysDone(), 1); return `${n} ${n === 1 ? "day" : "days"} to EGP 500K`; }
     if (state.raffleLevel >= 4) return "All raffles entered";
     return `Next: EGP ${["", "1M", "1.5M", "2M"][state.raffleLevel]}`;
   };
@@ -192,7 +193,7 @@
       const d = 0.85 + i * 0.08;
       return `<div class="step ${s.done ? "done" : "todo"}" style="--d:${d}s;--h:${s.h + 8}px">
         <div class="badge once">
-          <span class="ic">${art(s.money ? "money" : "sim", 20.19)}</span>
+          <span class="ic ${s.icon}">${art(s.icon, 35)}</span>
           <span class="lb">${s.label.join("<br>")}</span>
         </div>
         <span class="bar once" style="height:${s.h}px"></span>
@@ -203,7 +204,7 @@
     const medals = MEDALS.map((m, i) => {
       const unlocked = i < state.raffleLevel;
       return `<div class="m-ent" style="${ent(0.55 + i * 0.09, { y: 14, s: 0.5, b: 2 })}">
-        <button class="medal press ${m.big ? "big" : ""} ${unlocked ? "unlocked" : ""}" data-act="raffle" data-tier="${m.tier}" aria-label="Raffle ${m.date}${unlocked ? "" : " (locked)"}">
+        <button class="medal press ${m.big ? "big" : ""} ${unlocked ? "unlocked" : ""}" data-act="raffle" data-tier="${m.tier}" aria-label="Raffle after ${m.date}${unlocked ? "" : " (locked)"}">
           ${medalImage(m, unlocked)}
           <span class="date">${m.date}</span>
           ${unlocked ? "" : `<span class="lock"><img src="${IMG}icon_lock.svg" alt=""></span>`}
@@ -251,8 +252,8 @@
           <div class="card mega ${state.megaLive ? "live" : ""}">
             <div class="coin m-ent" style="${ent(0.1, { y: -40, s: 0.5, b: 6 })}"><img src="${IMG}coin_mega.webp" alt=""></div>
             <div class="mega-title">
-              <h2>Mega Gifts 30 Days Challenge</h2>
-              <p>Unlock your 30 days draw. Every week, the prize gets bigger.</p>
+              <h2>A Chance to win 2M EGP</h2>
+              <p>Every active day with Vodafone Cash brings you closer to 2M EGP!</p>
             </div>
             <div class="raffle">
               <div class="track"><div class="fill tr" style="--fill:${(RAFFLE_FILL[state.raffleLevel] / 319 * 100).toFixed(2)}%"></div></div>
@@ -272,7 +273,15 @@
         </div>
 
         <div class="reveal" style="display:flex;justify-content:center">
-          <button class="card rewind press" style="margin:0" data-act="root">${art("rewind", 36)}2026 Rewind</button>
+          <button class="rewind-card press" data-act="root" aria-label="2026 Rewind">
+            <img class="bg" src="${IMG}bg_raffle.webp" alt="">
+            <span class="mini-logo">
+              <img src="${IMG}logo_cash.svg" alt="" style="width:73.67px;height:19.33px;left:56.31px;top:-2.83px">
+              <img src="${IMG}logo_title.svg" alt="" style="width:139.04px;height:47.91px;left:-1.1px;top:10.86px">
+              <img src="${IMG}logo_vodafone.svg" alt="" style="width:27.38px;height:27.38px;left:37.38px;top:20.86px">
+              <img src="${IMG}logo_rewind.svg" alt="" style="width:101.09px;height:19.48px;left:6.12px;top:47.08px">
+            </span>
+          </button>
         </div>
 
         <div class="how reveal">
@@ -402,10 +411,10 @@
   ];
   // Raffle details overlays (940:5172 500K / 940:5157 1M / 940:5142 1.5M / 940:5011 2M)
   const RAFFLE_INFO = {
-    k500: { amount: "EGP 500,000", date: "Jan 7, 2027", days: 7, coin: "coin_500k", round: true },
-    m1: { amount: "EGP 1,000,000", date: "Jan 14, 2027", days: 14, coin: "coin_1m" },
-    m15: { amount: "EGP 1,500,000", date: "Jan 21, 2027", days: 21, coin: "coin_15m" },
-    m2: { amount: "EGP 2,000,000", date: "Jan 28, 2027", days: 30, coin: "coin_2m_full", big: true },
+    k500: { amount: "EGP 500,000", date: "Jan 7, 2027", days: 5, coin: "coin_500k", round: true },
+    m1: { amount: "EGP 1,000,000", date: "Jan 14, 2027", days: 10, coin: "coin_1m" },
+    m15: { amount: "EGP 1,500,000", date: "Jan 21, 2027", days: 15, coin: "coin_15m" },
+    m2: { amount: "EGP 2,000,000", date: "Jan 28, 2027", days: 20, coin: "coin_2m_full", big: true },
   };
   const raffleInfoHTML = (tier) => {
     const r = RAFFLE_INFO[tier];

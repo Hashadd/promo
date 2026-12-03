@@ -273,10 +273,11 @@ p { margin: 0; }
 .steps { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 8px; }
 .step { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .badge { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.badge .ic { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; }
+.badge .ic { width: 35px; height: 35px; display: grid; place-items: center; }
+.badge .ic.sim, .badge .ic.emoney { filter: drop-shadow(0 0 3.08px rgba(0,0,0,.25)); }
 .badge .lb { padding: 4px 8px; border-radius: 4px; font-size: 8px; line-height: 10px; text-align: center; white-space: nowrap; }
-.step.done .ic, .step.done .lb { background: var(--red-grad); box-shadow: 0 0 3px rgba(0,0,0,.25); color: #fff; }
-.step.todo .ic, .step.todo .lb { border: 1px dashed #000; color: var(--ink); }
+.step.done .lb { background: var(--red-grad); box-shadow: 0 0 3px rgba(0,0,0,.25); color: #fff; }
+.step.todo .lb { border: 1px dashed #000; color: var(--ink); }
 .bar { width: 34px; flex: none; border-radius: 4px 4px 1px 1px; transform-origin: bottom; }
 .step.done .bar { background: var(--red-grad); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 5px rgba(189,0,0,.35); }
 .step.todo .bar { background: linear-gradient(180deg, #E5E5E7, #F5F5F7); box-shadow: inset 0 1px 0 rgba(0,0,0,.08); }
@@ -340,6 +341,15 @@ p { margin: 0; }
 .boost .chev { width: 24px; height: 24px; flex: none; }
 
 /* Rewind card */
+/* 2026 Rewind banner (876:3954) */
+.rewind-card {
+  position: relative; overflow: hidden; width: calc(100% - 32px); height: 131px;
+  display: flex; align-items: center; justify-content: center; padding: 12px 8px;
+  border: 1px solid #222; border-radius: 20px; background: #3a0a05;
+}
+.rewind-card .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rewind-card .mini-logo { position: relative; width: 137px; height: 67px; flex: none; }
+.rewind-card .mini-logo img { position: absolute; max-width: none; }
 .rewind { display: flex; align-items: center; gap: 12px; padding: 12px 8px; font-size: 16px; font-weight: 700; letter-spacing: -.16px; color: var(--ink); width: calc(100% - 32px); }
 
 /* How it works */
