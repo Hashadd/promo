@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="319.5" height="25" viewBox="0 0 319.5 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 26">
+<path id="Rectangle 9" opacity="0" d="M0 0.5H6.5C13.1274 0.5 18.5 5.87258 18.5 12.5C18.5 19.1274 13.1274 24.5 6.5 24.5H0" stroke="url(#paint0_linear_0_4)"/>
+<path id="Rectangle 8" d="M75.125 0.5H81.625C88.2524 0.5 93.625 5.87258 93.625 12.5C93.625 19.1274 88.2524 24.5 81.625 24.5H75.125" stroke="url(#paint1_linear_0_4)"/>
+<path id="Rectangle 7" d="M150.25 0.5H156.75C163.377 0.5 168.75 5.87258 168.75 12.5C168.75 19.1274 163.377 24.5 156.75 24.5H150.25" stroke="url(#paint2_linear_0_4)"/>
+<path id="Rectangle 5" d="M225.375 0.5H231.875C238.502 0.5 243.875 5.87258 243.875 12.5C243.875 19.1274 238.502 24.5 231.875 24.5H225.375" stroke="url(#paint3_linear_0_4)"/>
+<path id="Rectangle 10" d="M300.5 0.5H307C313.627 0.5 319 5.87258 319 12.5C319 19.1274 313.627 24.5 307 24.5H300.5" stroke="url(#paint4_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="0" y1="12.5" x2="18.5" y2="12.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_4" x1="75.125" y1="12.5" x2="93.625" y2="12.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_4" x1="150.25" y1="12.5" x2="168.75" y2="12.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_4" x1="225.375" y1="12.5" x2="243.875" y2="12.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="paint4_linear_0_4" x1="300.5" y1="12.5" x2="319" y2="12.5" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="1" stop-opacity="0.5"/>
+</linearGradient>
+</defs>
+</svg>
