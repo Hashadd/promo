@@ -355,14 +355,18 @@ p { margin: 0; }
 /* How it works */
 .how { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .how h3 { margin: 0; font-family: "Vodafone"; font-weight: 700; font-size: 18px; line-height: 24px; color: var(--ink); }
-.rules { border-radius: 20px; background: #fff; border: 1px solid var(--ink); box-shadow: var(--card-shadow); overflow: hidden; }
-.rule { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; }
+.rules { border-radius: 20px; background: #fff; border: 1px solid var(--ink); box-shadow: 0 4px 7px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.06); overflow: hidden; }
 .rule + .rule { border-top: 1px solid #EFEFEF; }
+.rule-sum { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; }
 .rule .ib { width: 32px; height: 32px; border-radius: 14px; background: var(--icon-bg); display: grid; place-items: center; flex: none; }
 .rule .ib img { width: 16px; height: 16px; }
-.rule span { flex: 1; font-family: "Vodafone"; font-weight: 700; font-size: 14px; color: var(--ink); }
-.rule .chev { width: 16px; height: 16px; transition: transform .4s var(--bouncy); }
+.rule-t { flex: 1; min-width: 0; font-family: "Vodafone"; font-weight: 700; font-size: 14px; line-height: 18px; color: var(--ink); }
+.rule .chev { width: 16px; height: 16px; flex: none; transition: transform .2s ease; }
 .rule.open .chev { transform: rotate(180deg); }
+.rule-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.rule-body > div { overflow: hidden; }
+.rule-body p { margin: 0; padding: 0 14px 14px 58px; font-family: "Vodafone"; font-weight: 400; font-size: 12px; line-height: 16px; color: #6C6C6C; }
+.rule.open .rule-body { grid-template-rows: 1fr; }
 
 /* Sticky dock */
 .dock {

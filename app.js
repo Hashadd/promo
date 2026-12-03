@@ -19,7 +19,7 @@
     giftsTab: 0,
     selectedAnswer: null,
     answerConfirmed: false,
-    openRules: new Set(),
+    openRules: new Set([0, 1, 2, 3]),
     megaLive: false,
     raffleLevel: 0,         // Raffle component variant: 0 None · 1 500k · 2 1M · 3 1.5M · 4 2M (tiers unlocked)
     justUnlocked: null,     // { from, to } medal range to animate when we land back on the landing page
@@ -179,10 +179,14 @@
     return `Next: EGP ${["", "1M", "1.5M", "2M"][state.raffleLevel]}`;
   };
   const RULES = [
-    ["rule_calendar", "What counts as an active day"],
-    ["rule_bolt", "Double jump booster"],
-    ["rule_trophy", "Raffles up to EGP 2,000,000"],
-    ["rule_gift", "Redeeming gifts"],
+    ["rule_calendar", "What counts as an active day",
+      "A calendar day (00:00–23:59 Cairo time) with at least one successful eligible transaction through the app or USSD, above the minimum amount for that service. One gift per day, however many transactions you make."],
+    ["rule_bolt", "Double jump booster",
+      "Utilities, Sahl, installments and remittances move you 2 days up the ladder instead of 1. Send money, recharge &amp; bills, cash in and AVL = +1 day."],
+    ["rule_trophy", "Raffles up to EGP 2,000,000",
+      "Reach active day 5, 10, 15 and 20 to enter the EGP 500,000, EGP 1,000,000, EGP 1,500,000 and EGP 2,000,000 draws. One entry per draw. Days don’t need to be in a row."],
+    ["rule_gift", "Redeeming gifts",
+      "Redeem from the gift pop-up, this page, Cashback gifts on the home screen, or the USSD short code in your SMS. Gifts must be redeemed within 7 days."],
   ];
   SCREENS.landing = () => {
     const weeks = [["Week 1", "1–7 Jan"], ["Week 2", "8–14 Jan"], ["Week 3", "15–21 Jan"], ["Week 4", "22–28 Jan"]];
@@ -212,11 +216,16 @@
       </div>`;
     }).join("");
 
-    const rules = RULES.map(([ic, t], i) =>
-      `<button class="rule ${state.openRules.has(i) ? "open" : ""}" data-act="rule" data-i="${i}">
-        <span class="ib"><img src="${IMG}${ic}.svg" alt=""></span><span>${t}</span>
-        <img class="chev" src="${IMG}icon_chevron_down.svg" alt="">
-      </button>`).join("");
+    const rules = RULES.map(([ic, t, body], i) => {
+      const open = state.openRules.has(i);
+      return `<div class="rule ${open ? "open" : ""}">
+        <button class="rule-sum" data-act="rule" data-i="${i}" aria-expanded="${open}">
+          <span class="ib"><img src="${IMG}${ic}.svg" alt=""></span><span class="rule-t">${t}</span>
+          <img class="chev" src="${IMG}icon_chevron_down.svg" alt="">
+        </button>
+        <div class="rule-body"><div><p>${body}</p></div></div>
+      </div>`;
+    }).join("");
 
     return `
     <div class="scroll">
@@ -252,8 +261,8 @@
           <div class="card mega ${state.megaLive ? "live" : ""}">
             <div class="coin m-ent" style="${ent(0.1, { y: -40, s: 0.5, b: 6 })}"><img src="${IMG}coin_mega.webp" alt=""></div>
             <div class="mega-title">
-              <h2>A Chance to win 2M EGP</h2>
-              <p>Every active day with Vodafone Cash brings you closer to 2M EGP!</p>
+              <h2>A Chance to win EGP 2,000,000</h2>
+              <p>Every active day with Vodafone Cash brings you closer to <span style="white-space:nowrap">EGP 2,000,000</span></p>
             </div>
             <div class="raffle">
               <div class="track"><div class="fill tr" style="--fill:${(RAFFLE_FILL[state.raffleLevel] / 319 * 100).toFixed(2)}%"></div></div>
@@ -740,7 +749,8 @@
     rule(t) {
       const i = +t.dataset.i;
       state.openRules.has(i) ? state.openRules.delete(i) : state.openRules.add(i);
-      t.classList.toggle("open");
+      const open = t.parentElement.classList.toggle("open");
+      t.setAttribute("aria-expanded", open);
     },
     makeTransaction() { present(weekDone() ? "alreadyCollected" : "transactions"); },
     giftsTab(t) { state.giftsTab = +t.dataset.i; refresh(); },
@@ -849,7 +859,7 @@
     if (reset) {
       removeSheet(true);
       Object.assign(state, { stack: [{ s: "intro" }], justUnlocked: null, giftsToRedeem: 3, giftsTab: 0,
-        selectedAnswer: null, answerConfirmed: false, openRules: new Set(), megaLive: false, raffleLevel: 0 });
+        selectedAnswer: null, answerConfirmed: false, openRules: new Set([0, 1, 2, 3]), megaLive: false, raffleLevel: 0 });
     }
     pendingSheet = null;
     const link = decodeURIComponent(location.hash.slice(1));
