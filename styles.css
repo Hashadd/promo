@@ -163,23 +163,27 @@ p { margin: 0; }
 .cta:disabled:active { transform: none; filter: none; }
 
 /* ============================================================
-   Intro (812:6348)
+   Intro (940:4555)
    ============================================================ */
-.screen-intro { background: linear-gradient(145deg, #FFE0E0 0.55%, #FFF4F4 24.6%, #FFFFFF 40.7%); }
-.screen-intro .scroll { background: transparent; }
-.intro-body { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 15px 22px 32px; }
-.rewind-logo { position: relative; width: 245px; height: 126px; flex: none; }
-.rewind-logo img { position: absolute; }
-.intro-copy { font-size: 14px; letter-spacing: -.28px; color: #000; text-align: center; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; padding-top: 8px; }
-.tile {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 14px 10px; border-radius: 20px; background: var(--red-tint); min-width: 0;
+.screen-intro { background: #0A0101; }
+.screen-intro .scroll { background: transparent; position: relative; z-index: 1; }
+/* BG 1: 468×966 centred at (50%+0.5, 50%-40) of the 375×812 frame, i.e. top -117 with the header at y 45 */
+.intro-bg {
+  position: absolute; z-index: 0; pointer-events: none;
+  left: 50%; margin-left: calc(-234px * var(--k) + .5px * var(--k));
+  top: calc(var(--header-top) - 162px * var(--k));
+  width: calc(468px * var(--k));
+  height: max(calc(966px * var(--k)), calc(100% - var(--header-top) + 162px * var(--k)));
 }
-.tile .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--red); display: grid; place-items: center; }
-.tile .dot img { width: 20px; height: 20px; }
-.tile .t { font-family: "Vodafone"; font-weight: 700; font-size: 16px; line-height: 22px; color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.tile .c { font-family: "Vodafone"; font-weight: 400; font-size: 11px; line-height: 16px; color: var(--secondary); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.intro-bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  min-height: 580px; margin-top: 15px; padding: 0 22px calc(32px + var(--safe-bottom));
+}
+.rewind-logo { position: relative; width: 245px; height: 126px; flex: none; }
+.rewind-logo img { position: absolute; max-width: none; }
+.intro-copy { font-size: 14px; letter-spacing: -.28px; color: #fff; text-align: center; }
+.cta.on-dark { border-color: #fff; }
 
 /* ============================================================
    Question (812:6364 / 814:7112 / 814:7217)

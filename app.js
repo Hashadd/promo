@@ -67,31 +67,22 @@
   // ---------------------------------------------------------------------------
   const SCREENS = {};
 
-  // Promo Intro (812:6348)
-  SCREENS.intro = () => {
-    const tile = (icon, t, c) =>
-      `<div class="tile"><span class="dot"><img src="${IMG}${icon}.svg" alt=""></span><span class="t">${t}</span><span class="c">${c}</span></div>`;
-    return `
+  // Promo Intro (940:4555): dark "BG 1" background, white copy, no tiles
+  SCREENS.intro = () => `
+    <div class="intro-bg"><img src="${IMG}bg_raffle.webp" alt=""></div>
     <div class="scroll">
       ${header("", true, "none")}
       <div class="intro-body">
-        <div class="rewind-logo" aria-label="2026 Rewind">
-          <img src="${IMG}logo_cash.svg" alt="" style="width:139.92px;height:36.72px;left:90.94px;top:3px">
-          <img src="${IMG}logo_title.svg" alt="" style="width:249.75px;height:83.8px;left:-2.37px;top:23px">
-          <img src="${IMG}logo_vodafone.svg" alt="" style="width:40px;height:40px;left:72px;top:49px">
+        <div class="rewind-logo ent bouncy" style="${ent(0.1, { y: 24, s: 0.85, b: 6 })}" aria-label="2026 Rewind">
+          <img src="${IMG}logo_cash.svg" alt="" style="width:139.92px;height:36.72px;left:106.94px;top:-6px">
+          <img src="${IMG}logo_title.svg" alt="" style="width:264.07px;height:91px;left:-2.08px;top:20px">
+          <img src="${IMG}logo_vodafone.svg" alt="" style="width:52px;height:52px;left:71px;top:39px">
           <img src="${IMG}logo_rewind.svg" alt="" style="width:192px;height:37px;left:11.62px;top:88.79px">
         </div>
-        <p class="intro-copy">5 questions about your year with Vodafone Cash.<br>Every correct answer earns you a gift, and even if you get it wrong, you won't leave empty-handed.</p>
-        <div class="tiles">
-          ${tile("icon_chat", "Answer.", "5 personal questions.")}
-          ${tile("icon_chart", "We read your year.", "From your transactions in 2026.")}
-          ${tile("icon_gift", "Claim your gift.", "A gift for every question.")}
-          ${tile("icon_target", "Guess correctly.", "Choices from your activity.")}
-        </div>
-        ${cta("Let’s get started", "startQuiz")}
+        <p class="intro-copy ent" style="${ent(0.25, { y: 16 })}">5 questions about your year with Vodafone Cash.<br>Every correct answer earns you a gift, and even if you get it wrong, you won't leave empty-handed.</p>
+        <div class="ent" style="${ent(0.35, { y: 20, b: 0 })};align-self:stretch">${cta("Let’s get started", "startQuiz", "primary on-dark")}</div>
       </div>
     </div>`;
-  };
 
   // Question (812:6364 / 814:7112 / 814:7217)
   const OPTIONS = [
@@ -543,8 +534,11 @@
   const replaceTop = (entry) => { state.stack[state.stack.length - 1] = entry; show("none"); };
   function goToLanding() {
     const i = state.stack.findIndex((e) => e.s === "landing");
-    state.stack = i >= 0 ? state.stack.slice(0, i + 1) : [state.stack[0], { s: "landing" }];
-    show("pop");
+    if (i >= 0) { state.stack = state.stack.slice(0, i + 1); show("pop"); return; }
+    // First arrival (e.g. after the quiz): open the landing fresh so all its entrance motions play.
+    state.stack = [state.stack[0], { s: "landing" }];
+    state.megaLive = false;
+    show("push");
   }
   /** After a reward celebration: show the raffle that transaction just entered. */
   function toRaffle() {
@@ -571,7 +565,7 @@
   function updateChrome() {
     const e = top();
     const key = e.s === "landing" ? "landing" : e.s === "celebration" ? e.kind : e.s === "raffle" ? e.tier : null;
-    document.querySelector('meta[name="theme-color"]').content = THEME[key] || (e.s === "intro" ? "#FFE0E0" : "#F8F8F8");
+    document.querySelector('meta[name="theme-color"]').content = THEME[key] || (e.s === "intro" ? "#3F0102" : "#F8F8F8");
   }
 
   // ---------------------------------------------------------------------------
