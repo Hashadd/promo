@@ -402,10 +402,10 @@
   ];
   // Raffle details overlays (940:5172 500K / 940:5157 1M / 940:5142 1.5M / 940:5011 2M)
   const RAFFLE_INFO = {
-    k500: { amount: "EGP 500,000", date: "Jan 7, 2027", coin: "coin_500k", round: true },
-    m1: { amount: "EGP 1,000,000", date: "Jan 14, 2027", coin: "coin_1m" },
-    m15: { amount: "EGP 1,500,000", date: "Jan 21, 2027", coin: "coin_15m" },
-    m2: { amount: "EGP 2,000,000", date: "Jan 28, 2027", coin: "coin_2m_full", big: true },
+    k500: { amount: "EGP 500,000", date: "Jan 7, 2027", days: 7, coin: "coin_500k", round: true },
+    m1: { amount: "EGP 1,000,000", date: "Jan 14, 2027", days: 14, coin: "coin_1m" },
+    m15: { amount: "EGP 1,500,000", date: "Jan 21, 2027", days: 21, coin: "coin_15m" },
+    m2: { amount: "EGP 2,000,000", date: "Jan 28, 2027", days: 30, coin: "coin_2m_full", big: true },
   };
   const raffleInfoHTML = (tier) => {
     const r = RAFFLE_INFO[tier];
@@ -415,7 +415,7 @@
         <div class="ri-text">
           <h2>${r.amount} Mega Gift</h2>
           <div class="ri-date">${art("activeDays", 24, "ri-cal")}<span>${r.date}</span></div>
-          <p>Complete 30 active days and enter the raffle with a big chance to win ${r.amount} with Vodafone Cash</p>
+          <p>Complete ${r.days} active days and enter the raffle with a big chance to win ${r.amount} with Vodafone Cash</p>
         </div>
         ${cta("Make a transaction", "raffleTx")}
       </div>`;
