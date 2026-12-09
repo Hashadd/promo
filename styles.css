@@ -142,7 +142,7 @@ p { margin: 0; }
 .header { display: flex; align-items: center; justify-content: space-between; padding: var(--header-top) 16px 0; min-height: calc(var(--header-top) + 40px); }
 .back {
   width: 40px; height: 40px; border-radius: 50%;
-  background: #fff; border: 1px solid #000;
+  background: #fff; box-shadow: var(--card-shadow);
   display: grid; place-items: center; flex: none;
 }
 .back.borderless { border-color: transparent; }
@@ -153,7 +153,7 @@ p { margin: 0; }
   display: flex; align-items: center; justify-content: center;
   width: 100%; height: 50px; border-radius: 999px;
   font-size: 16px; font-weight: 600; letter-spacing: -1px;
-  border: 1px solid #000;
+  border: 1px solid transparent;
 }
 .cta.primary { background: var(--red); color: #fff; }
 .cta.white { background: #fff; color: var(--ink); }
@@ -183,7 +183,7 @@ p { margin: 0; }
 .rewind-logo { position: relative; width: 245px; height: 126px; flex: none; }
 .rewind-logo img { position: absolute; max-width: none; }
 .intro-copy { font-size: 14px; letter-spacing: -.28px; color: #fff; text-align: center; }
-.cta.on-dark { border-color: #fff; }
+.cta.on-dark { border-color: transparent; }
 
 /* ============================================================
    Question (812:6364 / 814:7112 / 814:7217)
@@ -201,7 +201,7 @@ p { margin: 0; }
 .answers { display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
 .answer {
   display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px;
-  border-radius: 18px; border: 1px solid #000; background: #fff; box-shadow: var(--card-shadow);
+  border-radius: 18px; border: 1px solid transparent; background: #fff; box-shadow: var(--card-shadow);
   transition: background-color .15s, border-color .15s;
 }
 .answer.sel { background: var(--red-tint); }
@@ -250,7 +250,7 @@ p { margin: 0; }
 
 .pill {
   display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px;
-  border-radius: 20px; background: #fff; border: 1px solid var(--ink);
+  border-radius: 20px; background: #fff; box-shadow: var(--card-shadow);
   font-size: 14px; font-weight: 700; letter-spacing: -.14px; color: var(--ink);
 }
 
@@ -268,7 +268,7 @@ p { margin: 0; }
 .tab span { font-size: 11px; height: 17px; padding-top: 3px; line-height: 14px; }
 
 /* Ladder card */
-.card { margin: 0 16px; border-radius: 20px; background: #fff; border: 1px solid #000; box-shadow: var(--card-shadow); }
+.card { margin: 0 16px; border-radius: 20px; background: #fff; box-shadow: var(--card-shadow); }
 .ladder { display: flex; flex-direction: column; gap: 16px; padding: 16px 8px; }
 .steps { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 8px; }
 .step { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -332,7 +332,7 @@ p { margin: 0; }
 }
 .boost {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px;
-  border-radius: 14px; border: 1px solid #000; color: #fff;
+  border-radius: 14px; color: #fff;
   background: radial-gradient(104.6% 104.6% at 50% 50%, #F4071F 0%, #C10619 50%, #8E0412 100%);
 }
 .boost .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; line-height: 14px; text-align: left; }
@@ -345,7 +345,7 @@ p { margin: 0; }
 .rewind-card {
   position: relative; overflow: hidden; width: calc(100% - 32px); height: 131px;
   display: flex; align-items: center; justify-content: center; padding: 12px 8px;
-  border: 1px solid #222; border-radius: 20px; background: #3a0a05;
+  border-radius: 20px; background: #3a0a05;
 }
 .rewind-card .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .rewind-card .mini-logo { position: relative; width: 137px; height: 67px; flex: none; }
@@ -355,7 +355,7 @@ p { margin: 0; }
 /* How it works */
 .how { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
 .how h3 { margin: 0; font-family: "Vodafone"; font-weight: 700; font-size: 18px; line-height: 24px; color: var(--ink); }
-.rules { border-radius: 20px; background: #fff; border: 1px solid var(--ink); box-shadow: 0 4px 7px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.06); overflow: hidden; }
+.rules { border-radius: 20px; background: #fff; box-shadow: 0 4px 7px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.06); overflow: hidden; }
 .rule + .rule { border-top: 1px solid #EFEFEF; }
 .rule-sum { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; }
 .rule .ib { width: 32px; height: 32px; border-radius: 14px; background: var(--icon-bg); display: grid; place-items: center; flex: none; }
@@ -385,13 +385,13 @@ p { margin: 0; }
 .seg button { flex: 1; padding: 9px 8px; border-radius: 11px; font-size: 12.5px; font-weight: 700; letter-spacing: -.125px; color: var(--secondary); text-align: center; transition: background-color .2s, color .2s; }
 .seg button.on { background: #fff; color: var(--ink); }
 .gift-list { display: flex; flex-direction: column; gap: 16px; padding: 0 16px calc(120px + var(--safe-bottom)); }
-.grow-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #000; }
+.grow-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; box-shadow: var(--card-shadow); }
 .grow-row .ph { width: 42px; height: 42px; border-radius: 50%; background: var(--aqua-tint); display: grid; place-items: center; flex: none; }
 .grow-row .ph img { width: 19px; height: 19px; }
 .grow-row .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .grow-row b { font-size: 14px; font-weight: 700; letter-spacing: -.14px; color: var(--ink); }
 .grow-row small { font-size: 12px; letter-spacing: -.12px; color: var(--secondary); }
-.redeem { font-family: "Vodafone"; font-weight: 400; font-size: 14px; letter-spacing: .15px; color: #fff; min-width: 72px; height: 30px; padding: 0 16px; border-radius: 999px; background: var(--red); border: 1px solid #000; }
+.redeem { font-family: "Vodafone"; font-weight: 400; font-size: 14px; letter-spacing: .15px; color: #fff; min-width: 72px; height: 30px; padding: 0 16px; border-radius: 999px; background: var(--red); }
 .active-tag { font-family: "Vodafone"; font-size: 12px; color: var(--success); height: 26px; padding: 0 12px; border-radius: 999px; background: var(--success-bg); display: grid; place-items: center; white-space: nowrap; }
 .grow-row.leaving { animation: rowOut .25s ease-in-out both; }
 @keyframes rowOut { to { opacity: 0; transform: scale(.96); } }
@@ -496,7 +496,7 @@ p { margin: 0; }
 .collected { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 8px; border-radius: 14px; background: var(--success-bg); font-size: 14px; letter-spacing: -.14px; color: var(--success); }
 .collected img { width: 24px; height: 24px; flex: none; }
 .options { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 34px; }
-.opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #000; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 18px; background: #fff; box-shadow: var(--card-shadow); }
 .opt > img:first-child { width: 42px; height: 42px; border-radius: 12px; }
 .opt .txt { flex: 1; min-width: 0; }
 .opt b { display: block; font-size: 14px; font-weight: 700; line-height: 18px; color: var(--ink); }
@@ -520,3 +520,134 @@ p { margin: 0; }
   55% { transform: scale(1.2); opacity: 1; }
   100% { transform: scale(1); opacity: 1; filter: none; }
 }
+
+/* ============================================================
+   2026 Rewind quiz: five questions, big gift per question
+   ============================================================ */
+.q-count { font-family: "Vodafone"; font-weight: 700; font-size: 13px; letter-spacing: .4px; text-transform: uppercase; color: var(--red); }
+.q-prize {
+  position: relative; overflow: hidden; margin: 0 16px; padding: 14px 16px 14px 8px;
+  display: flex; align-items: center; gap: 6px;
+  border-radius: 22px; color: #fff;
+  background: radial-gradient(120% 140% at 15% 30%, #FF3B3B 0%, #E60000 40%, #8E0412 100%);
+  box-shadow: 0 10px 24px rgba(189,0,0,.28);
+}
+.q-prize .qp-rays {
+  position: absolute; left: 54px; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255,255,255,.16) 0 10deg, transparent 10deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0 35%, transparent 70%); mask: radial-gradient(circle, #000 0 35%, transparent 70%);
+  animation: rays 14s linear infinite;
+}
+@keyframes rays { to { transform: rotate(360deg); } }
+.qp-art { position: relative; flex: none; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); animation: giftWiggle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes giftWiggle { 0%, 70%, 100% { transform: rotate(0) scale(1); } 76% { transform: rotate(-7deg) scale(1.06); } 82% { transform: rotate(6deg) scale(1.06); } 88% { transform: rotate(-3deg); } }
+.qp-txt { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qp-kick { align-self: flex-start; font-family: "Vodafone"; font-weight: 700; font-size: 10px; letter-spacing: 1.2px; color: #25282B; background: var(--yellow); padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+.qp-txt small { font-size: 12px; font-weight: 600; opacity: .9; }
+.qp-txt b { font-size: 24px; font-weight: 850; letter-spacing: -.8px; line-height: 1.05; text-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.q-prize.won { animation: wonPop .6s var(--bouncy); background: radial-gradient(120% 140% at 15% 30%, #FFE066 0%, #FECB00 35%, #E09A00 100%); color: #25282B; }
+.q-prize.won .qp-kick { background: #25282B; color: var(--yellow); }
+.q-prize.won .qp-txt b { text-shadow: none; }
+.q-prize.miss { background: radial-gradient(120% 140% at 15% 30%, #5a5a5f 0%, #34343a 60%, #1f1f23 100%); }
+@keyframes wonPop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.no-enter .q-prize.won { animation: none; }
+.confetti { position: absolute; left: 54px; top: 50%; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 2; animation: confetti 1s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes confetti { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)); opacity: 0; } }
+.answer.bad { background: #FFF1F1; border-color: var(--red); }
+.answer .ini.emo { font-size: 18px; background: var(--red-tint); }
+.q-body { gap: 22px; }
+
+/* Results: persona card (shareable) */
+.r-body { gap: 20px; }
+.persona-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 22px 20px 24px; border-radius: 26px; color: #fff; text-align: center;
+  background: #3a0a05; box-shadow: 0 16px 36px rgba(80,0,0,.3);
+}
+.persona-card > * { position: relative; }
+.persona-card .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pc-kick { font-family: "Vodafone"; font-weight: 700; font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; }
+.pc-emoji { font-size: 92px; line-height: 1.1; margin: 4px 0 2px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+.pc-emoji.ent.bouncy { animation-duration: .8s; }
+.pc-you { font-family: "Vodafone"; font-weight: 700; font-size: 16px; opacity: .9; }
+.pc-name { margin: 0; font-size: 32px; font-weight: 850; letter-spacing: -1.2px; line-height: 1.05; }
+.pc-line { font-size: 14px; opacity: .9; max-width: 270px; margin-top: 4px; }
+.pc-score { margin-top: 14px; padding: 8px 16px; border-radius: 999px; background: var(--yellow); color: #25282B; font-family: "Vodafone"; font-size: 14px; }
+.share {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 999px;
+  background: #fff; box-shadow: var(--card-shadow); font-size: 15px; font-weight: 700; letter-spacing: -.4px; color: var(--ink);
+}
+.r-gifts { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.r-gifts .r-title { font-size: 22px; letter-spacing: -.8px; }
+.toast {
+  position: absolute; left: 50%; bottom: calc(100px + var(--safe-bottom)); z-index: 30; transform: translateX(-50%);
+  padding: 10px 16px; border-radius: 999px; background: #222; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
+  animation: fade .25s ease-out both;
+}
+.toast.out { animation: fadeOut .3s ease-in both; }
+
+/* ============================================================
+   Earnings counter + persona (landing)
+   ============================================================ */
+.earn { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 14px; }
+.earn-persona { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 16px; background: linear-gradient(90deg, #FFF3D1, #FFE9E9); text-align: left; }
+.ep-emoji { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.ep-emoji.empty { filter: grayscale(.2); }
+.ep-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ep-txt small { font-size: 11px; color: var(--secondary); }
+.ep-txt b { font-size: 16px; font-weight: 800; letter-spacing: -.4px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.earn-persona .chev { width: 20px; height: 20px; flex: none; }
+.earn-label { font-family: "Vodafone"; font-weight: 700; font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: var(--secondary); padding: 0 4px; }
+.earn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.et { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: var(--page); text-align: center; }
+.et .crop { filter: drop-shadow(0 0 2px rgba(0,0,0,.2)); }
+.et-coin { width: 30px; height: 30px; display: grid; place-items: center; }
+.et-coin img { width: 28px; height: 32px; object-fit: cover; }
+.ev { font-size: 15px; font-weight: 850; letter-spacing: -.5px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.el { font-size: 10px; color: var(--secondary); line-height: 12px; }
+.earn-extra { display: flex; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--ink); }
+
+/* Raffle status: which draw the customer is in */
+.r-status { display: flex; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed rgba(0,0,0,.35); background: #FAFAFA; }
+.r-status.in { border: 1px solid #007E00; background: var(--success-bg); }
+.rs-ic { font-size: 22px; line-height: 26px; flex: none; }
+.rs-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rs-txt > b { font-size: 14px; font-weight: 800; letter-spacing: -.3px; color: var(--ink); line-height: 18px; }
+.r-status.in .rs-txt > b { color: #005C00; }
+.rs-plus { font-family: "Vodafone"; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #007E00; color: #fff; vertical-align: 1px; }
+.rs-txt small { font-size: 12px; color: var(--secondary); line-height: 15px; }
+.rs-txt small b { color: var(--ink); }
+.rs-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.rs-chip { font-family: "Vodafone"; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #fff; color: #007E00; border: 1px solid rgba(0,126,0,.35); }
+.medal .date.entered { color: #007E00; }
+
+/* ============================================================
+   Christmas layer
+   ============================================================ */
+.xmas { position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.xmas i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: var(--o);
+  box-shadow: 0 0 2px rgba(120,140,170,.6);
+  animation: snow var(--dur) linear var(--del) infinite;
+}
+@keyframes snow { to { transform: translate3d(var(--dx), calc(100dvh + 24px), 0); } }
+.lights { position: absolute; left: 0; top: var(--safe-top); width: 100%; height: 34px; z-index: 1; pointer-events: none; overflow: visible; }
+.lights .bulb { fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); animation: twinkle 1.4s ease-in-out var(--tw) infinite alternate; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .35; } }
+.screen-intro .lights { z-index: 1; }
+.flame-wrap { position: relative; display: block; }
+.santa-hat { position: absolute; width: 58px; height: 51px; left: 46px; top: -14px; transform: rotate(16deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+/* Snow resting on the cards */
+.card::before {
+  content: ""; position: absolute; left: 14px; right: 14px; top: -7px; height: 17px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 17' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C10 1 30 0 60 3 C90 0 120 1 150 3 C180 0 215 0 245 3 C270 1 292 1 300 9 C298 12 292 12 288 10 C284 15 276 16 272 11 C262 13 250 12 240 10 C228 14 214 17 206 11 C190 12 170 12 156 10 C146 16 130 16 124 11 C110 12 92 12 80 10 C70 15 56 15 50 10 C36 12 20 12 12 10 C8 13 2 13 0 9 Z' fill='white'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.18));
+}
+.card { position: relative; }
+.mega .coin { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .xmas { display: none; }
+  .lights .bulb, .qp-art, .qp-rays { animation: none; }
+}
+/* Gift banner text follows the banner colour (overrides the original small prize row styles). */
+.q-prize .qp-txt b, .q-prize .qp-txt small { color: inherit; }

@@ -17,14 +17,21 @@
     sheet: null,            // { kind: 'transactions'|'booster'|'alreadyCollected'|'congratsGift'|'congratsCash', src }
     giftsToRedeem: 3,
     giftsTab: 0,
-    selectedAnswer: null,
-    answerConfirmed: false,
+    quiz: [],               // per question: { sel: option index | null, conf: confirmed? }
+    persona: loadPersona(), // { score, ok: [bool×5] } — saved on this device so the emoji stays all month
     openRules: new Set([0, 1, 2, 3]),
     megaLive: false,
     raffleLevel: 0,         // Raffle component variant: 0 None · 1 500k · 2 1M · 3 1.5M · 4 2M (tiers unlocked)
     justUnlocked: null,     // { from, to } medal range to animate when we land back on the landing page
   };
   const top = () => state.stack[state.stack.length - 1];
+  function loadPersona() {
+    try { const p = JSON.parse(localStorage.getItem("promo27.persona")); return p && p.score >= 0 && p.score <= 5 ? p : null; } catch (_) { return null; }
+  }
+  function savePersona(p) {
+    state.persona = p;
+    try { p ? localStorage.setItem("promo27.persona", JSON.stringify(p)) : localStorage.removeItem("promo27.persona"); } catch (_) {}
+  }
 
   // Demo progression: the preview opens on Day 4 (days 1–3 collected). Every completed transaction
   // collects today's gift, moves to the next day and enters the next Mega Gift raffle
@@ -56,6 +63,33 @@
   const ent = (d, { x = 0, y = 24, s = 0.96, b = 6 } = {}) =>
     `--d:${d}s;--ex:${x}px;--ey:${y}px;--es:${s};--eb:${b}px`;
 
+  // Christmas: twinkling string lights across the top of the red screens.
+  const LIGHTS = (() => {
+    const cols = ["#FECB00", "#E60000", "#00A651", "#FFFFFF", "#3FA9F5"];
+    const bulbs = Array.from({ length: 13 }, (_, i) => {
+      const x = 14 + i * 29, y = 10 + Math.sin((i / 12) * Math.PI * 4) * -6 + 8;
+      return `<g transform="translate(${x} ${y})"><rect x="-2.5" y="-3" width="5" height="4" rx="1" fill="#2b2b2b"/><ellipse class="bulb" style="--c:${cols[i % cols.length]};--tw:${(i % 4) * 0.35}s" cx="0" cy="6" rx="4.2" ry="6.2"/></g>`;
+    }).join("");
+    const wire = Array.from({ length: 49 }, (_, i) => { const x = i * 7.8; return `${i ? "L" : "M"}${x.toFixed(1)} ${(7 + Math.sin((x - 14) / 29 / 12 * Math.PI * 4) * -6 + 8).toFixed(1)}`; }).join(" ");
+    return `<svg class="lights" viewBox="0 0 375 34" preserveAspectRatio="none" aria-hidden="true"><path d="${wire}" fill="none" stroke="#1d1d1d" stroke-width="1.4"/>${bulbs}</svg>`;
+  })();
+  const SANTA_HAT = `<svg class="santa-hat" viewBox="0 0 64 56" aria-hidden="true">
+      <path d="M8 40 C 12 18, 30 4, 46 8 C 56 11, 60 22, 58 30 L 52 26 C 50 20, 44 17, 40 20 C 36 26, 40 34, 40 40 Z" fill="#D60000"/>
+      <path d="M40 20 C 44 17, 50 20, 52 26 L 58 30 C 58 24, 54 16, 46 14 Z" fill="#A00000" opacity=".55"/>
+      <rect x="4" y="36" width="42" height="12" rx="6" fill="#fff"/>
+      <circle cx="58" cy="32" r="6.5" fill="#fff"/>
+    </svg>`;
+  function snowLayer() {
+    if (reduceMotion || app.querySelector(".xmas")) return;
+    const d = document.createElement("div");
+    d.className = "xmas"; d.setAttribute("aria-hidden", "true");
+    d.innerHTML = Array.from({ length: 34 }, () => {
+      const z = 3 + Math.random() * 5;
+      return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--dur:${(8 + Math.random() * 9).toFixed(1)}s;--del:${(-Math.random() * 17).toFixed(1)}s;--dx:${(Math.random() * 70 - 35).toFixed(0)}px;--o:${(0.55 + Math.random() * 0.45).toFixed(2)}"></i>`;
+    }).join("");
+    app.append(d);
+  }
+
   const backButton = (bordered = true) =>
     `<button class="back press ${bordered ? "" : "borderless"}" data-act="back" aria-label="Back"><img src="${IMG}icon_back.svg" alt=""></button>`;
   const header = (trailing = "", bordered = true, act = "back") =>
@@ -71,6 +105,7 @@
   // Promo Intro (940:4555): dark "BG 1" background, white copy, no tiles
   SCREENS.intro = () => `
     <div class="intro-bg"><img src="${IMG}bg_raffle.webp" alt=""></div>
+    ${LIGHTS}
     <div class="scroll">
       ${header("", true, "none")}
       <div class="intro-body">
@@ -85,69 +120,177 @@
       </div>
     </div>`;
 
-  // Question (812:6364 / 814:7112 / 814:7217)
-  const OPTIONS = [
-    { ini: "AH", name: "Ahmed Hashad", dm: false },
-    { ini: "AB", name: "Ahmed Bebars", dm: true },
-    { ini: "MM", name: "Mariam Mahmoud", dm: false },
-    { ini: "OS", name: "Omar Sebak", dm: false },
+  // 2026 Rewind quiz (812:6364 / 814:7112 / 814:7217): five questions, each with a gift.
+  // A correct answer wins the question's gift; a wrong or skipped one still earns a consolation gift.
+  // NOTE: options for questions 2–5 are placeholder content (only question 1 exists in Figma).
+  const CONSOLATION = "50 units";
+  const QUIZ = [
+    { q: "Who did you transfer the most to in 2026?", gift: "10 free transfers", correct: 0,
+      opts: [["AH", "Ahmed Hashad", "vfn"], ["AB", "Ahmed Bebars", "dmn"], ["MM", "Mariam Mahmoud", "vfn"], ["OS", "Omar Sebak", "vfn"]] },
+    { q: "What was the last bill you paid?", gift: "2x Cashback on your next electricity bill", correct: 0,
+      opts: [["⚡", "Electricity"], ["💧", "Water"], ["🔥", "Gas"], ["🌐", "Internet"]] },
+    { q: "What service did you use the most this year?", gift: "2x Cashback on your next recharge", correct: 1,
+      opts: [["💸", "Send money"], ["📱", "Recharge"], ["🧾", "Bill payments"], ["👛", "Cash in"]] },
+    { q: "How many times did you recharge in 2026?", gift: "500 units", correct: 1,
+      opts: [["12", "12 times"], ["24", "24 times"], ["36", "36 times"], ["48", "48 times"]] },
+    { q: "In which month did you use Vodafone Cash the most?", gift: "100 units", correct: 3,
+      opts: [["🌸", "March"], ["☀️", "June"], ["🍂", "September"], ["❄️", "December"]] },
   ];
-  const CORRECT = 0;
-  SCREENS.question = () => {
-    const rows = OPTIONS.map((o, i) => {
-      const sel = state.selectedAnswer === i;
-      const ok = state.answerConfirmed && i === CORRECT;
+  // Persona by number of correct answers (index = score 0–5). Its emoji stays on the main page all month.
+  const PERSONAS = [
+    { emoji: "🎁", name: "Fresh Starter", line: "2027 is your year. Every day is a new gift." },
+    { emoji: "🧭", name: "Curious Explorer", line: "You're just getting to know your wallet." },
+    { emoji: "🌟", name: "Rising Star", line: "Your money moves are starting to shine." },
+    { emoji: "⚡", name: "Smart Spender", line: "Quick, sharp and always on top of things." },
+    { emoji: "🚀", name: "Vodafone Cash Pro", line: "Almost perfect. Your wallet trusts you." },
+    { emoji: "👑", name: "Vodafone Cash King", line: "You know every move you made in 2026." },
+  ];
+  const personaFor = (score) => ({ score, ok: QUIZ.map((_, i) => i < score) });
+
+  SCREENS.question = (e) => {
+    const n = e.q || 0;
+    const Q = QUIZ[n];
+    const a = state.quiz[n] || (state.quiz[n] = { sel: null, conf: false });
+    const won = a.conf && a.sel === Q.correct;
+    const rows = Q.opts.map(([ini, name, font = "vfn"], i) => {
+      const sel = a.sel === i;
+      const ok = a.conf && i === Q.correct;
+      const bad = a.conf && sel && !ok;
       const radio = ok ? "icon_tick_green" : sel ? "radio_selected" : "radio_empty";
-      return `<button class="answer ${ok ? "ok" : sel ? "sel" : ""}" data-act="answer" data-i="${i}">
-          <span class="ini">${o.ini}</span>
-          <span class="name ${o.dm ? "dmn" : "vfn"}">${o.name}</span>
+      return `<button class="answer ${ok ? "ok" : bad ? "bad" : sel ? "sel" : ""}" data-act="answer" data-i="${i}">
+          <span class="ini ${ini.length > 2 || /\p{Extended_Pictographic}/u.test(ini) ? "emo" : ""}">${ini}</span>
+          <span class="name ${font}">${name}</span>
           <img class="radio" src="${IMG}${radio}.svg" alt="">
         </button>`;
     }).join("");
+    const bars = QUIZ.map((_, i) => `<span class="${i < n ? "done" : i === n ? "cur" : ""}"></span>`).join("");
+    const prize = !a.conf
+      ? `<small>Answer correctly and win</small><b>${Q.gift}</b>`
+      : won ? `<small>Correct! You won</small><b>${Q.gift}</b>`
+        : `<small>Not quite, but you still win</small><b>${CONSOLATION}</b>`;
+    const last = n === QUIZ.length - 1;
     return `
     <div class="scroll">
       ${header()}
       <div class="q-body">
-        <div class="progress"><span class="cur"></span><span></span><span></span><span></span><span></span></div>
+        <div class="progress">${bars}</div>
         <div class="q-head">
-          <h1 class="q-title" style="margin:0">Who did you transfer the most to in 2026?</h1>
-          <div class="q-prize">${art("gift", 40)}<div><small>Answer correctly and win</small><b>10 free transfers</b></div></div>
+          <div class="q-count">Question ${n + 1} of ${QUIZ.length}</div>
+          <h1 class="q-title" style="margin:0">${Q.q}</h1>
+        </div>
+        <div class="q-prize ${a.conf ? (won ? "won" : "miss") : ""}">
+          <span class="qp-rays" aria-hidden="true"></span>
+          <span class="qp-art">${art("gift", 92)}</span>
+          <div class="qp-txt"><span class="qp-kick">${a.conf ? (won ? "BIG WIN" : "GIFT UNLOCKED") : "BIG WIN"}</span>${prize}</div>
         </div>
         <div class="answers">${rows}</div>
         <div class="q-ctas">
-          ${state.answerConfirmed ? cta("Next question", "toResults") : cta("Confirm answer", "confirm", "primary", state.selectedAnswer === null)}
-          ${cta("Skip for now", "toResults", "text")}
+          ${a.conf ? cta(last ? "See my 2026 persona" : "Next question", "nextQ") : cta("Confirm answer", "confirm", "primary", a.sel === null)}
+          ${a.conf ? "" : cta("Skip for now", "skipQ", "text")}
         </div>
       </div>
     </div>`;
   };
 
-  // Results (814:7403)
+  // Results (814:7403): persona card (shareable) + every gift won.
   SCREENS.results = () => {
-    const rows = [
-      ["10 free transfers", "Who did you transfer to the most in 2026?", true],
-      ["2x Cashback on your next electricity bill", "What was the last bill you paid?", true],
-      ["2x Cashback on your next recharge", "What service did you use the most this year?", true],
-      ["500 units", "How many times did you recharge in 2026?", true],
-      ["100 units", "In which month did you use Vodafone Cash the most?", false],
-    ].map(([g, q, ok]) => `<div class="srow"><span class="mark ${ok ? "y" : "n"}">${ok ? "✓" : "✗"}</span><div class="txt"><b>${g}</b><small>${q}</small></div></div>`).join("");
+    const p = state.persona || { score: 0, ok: [] };
+    const P = PERSONAS[p.score];
+    const rows = QUIZ.map((x, i) => {
+      const ok = !!p.ok[i];
+      return `<div class="srow"><span class="mark ${ok ? "y" : "n"}">${ok ? "✓" : "✗"}</span><div class="txt"><b>${ok ? x.gift : CONSOLATION}</b><small>${x.q}</small></div></div>`;
+    }).join("");
     return `
     <div class="scroll">
       ${header()}
       <div class="r-body">
-        <div class="r-top">
-          <div class="score"><span class="got">4</span><span class="of">/5</span></div>
-          <div class="r-title">You know your year well!</div>
-          <p class="r-sub">You earned 5 gifts that you will find in you gifts page</p>
+        <div class="persona-card ent" style="${ent(0.05, { y: 30, s: 0.92 })}">
+          <img class="bg" src="${IMG}bg_raffle.webp" alt="">
+          <span class="pc-kick">My 2026 Rewind</span>
+          <span class="pc-emoji ent bouncy" style="${ent(0.3, { y: 20, s: 0.2, b: 0 })}">${P.emoji}</span>
+          <span class="pc-you">I'm a</span>
+          <h1 class="pc-name">${P.name}</h1>
+          <p class="pc-line">${P.line}</p>
+          <span class="pc-score"><b>${p.score}/5</b> correct answers</span>
+        </div>
+        <button class="share press ent" style="${ent(0.4, { y: 16 })}" data-act="sharePersona">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Share my persona
+        </button>
+        <div class="r-gifts ent" style="${ent(0.5, { y: 20 })}">
+          <div class="r-title">You earned 5 gifts</div>
+          <p class="r-sub">Find them in your gifts page. Your ${P.emoji} stays on the promo page all month.</p>
           <div class="summary">${rows}</div>
         </div>
         <div class="q-ctas" style="padding:0">
           ${cta("Redeem your gifts", "redeemResults")}
-          ${cta("Skip for now", "goLanding", "text")}
+          ${cta("Go to the promo", "goLanding", "text")}
         </div>
       </div>
     </div>`;
   };
+
+  /** Draw the persona as a 1080×1350 image and hand it to the phone's share sheet (download as fallback). */
+  async function sharePersona() {
+    const p = state.persona; if (!p) return;
+    const P = PERSONAS[p.score];
+    const W = 1080, H = 1350, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    try { await document.fonts.ready; } catch (_) {}
+    const bg = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = IMG + "bg_raffle.webp"; });
+    g.fillStyle = "#3a0a05"; g.fillRect(0, 0, W, H);
+    if (bg) { const s = Math.max(W / bg.width, H / bg.height); g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); }
+    g.fillStyle = "rgba(20,0,0,.35)"; g.fillRect(0, 0, W, H);
+    // snow
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + Math.random() * 0.55})`; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, 2 + Math.random() * 6, 0, 7); g.fill(); }
+    g.textAlign = "center"; g.fillStyle = "#fff";
+    g.font = "700 44px Vodafone, sans-serif"; g.globalAlpha = 0.85; g.fillText("MY 2026 REWIND", W / 2, 200); g.globalAlpha = 1;
+    g.font = "300px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.fillText(P.emoji, W / 2, 590);
+    g.font = "700 54px Vodafone, sans-serif"; g.fillText("I'm a", W / 2, 720);
+    let fs = 104; g.font = `800 ${fs}px "DM Sans", sans-serif`;
+    while (g.measureText(P.name).width > W - 120 && fs > 50) { fs -= 4; g.font = `800 ${fs}px "DM Sans", sans-serif`; }
+    g.fillText(P.name, W / 2, 840);
+    g.font = "400 44px Vodafone, sans-serif"; g.globalAlpha = 0.9; g.fillText(P.line, W / 2, 920); g.globalAlpha = 1;
+    // score pill
+    const label = `${p.score}/5 correct answers`; g.font = "700 46px Vodafone, sans-serif";
+    const pw = g.measureText(label).width + 90, px = (W - pw) / 2, py = 1000;
+    g.fillStyle = "#FECB00"; g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, 96, 48) : g.rect(px, py, pw, 96); g.fill();
+    g.fillStyle = "#25282B"; g.fillText(label, W / 2, py + 64);
+    g.fillStyle = "#fff"; g.font = "400 38px Vodafone, sans-serif"; g.globalAlpha = 0.8;
+    g.fillText("New Year Promo 2027 · Vodafone Cash", W / 2, H - 90); g.globalAlpha = 1;
+
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const file = new File([blob], "my-2026-rewind.png", { type: "image/png" });
+    const text = `I'm a ${P.name} ${P.emoji} — ${p.score}/5 on my 2026 Rewind with Vodafone Cash!`;
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+      if (navigator.share) { await navigator.share({ text, url: location.origin + location.pathname }); return; }
+    } catch (err) { if (err && err.name === "AbortError") return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Image saved. Share it anywhere!");
+  }
+  /** Confetti pop from the centre of an element (correct answers). */
+  function burst(host) {
+    if (!host || reduceMotion) return;
+    const colors = ["#FECB00", "#E60000", "#fff", "#00A651", "#FF8A8A"];
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement("i");
+      b.className = "confetti";
+      const ang = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 110;
+      b.style.cssText = `--x:${Math.cos(ang) * dist}px;--y:${Math.sin(ang) * dist - 40}px;--r:${Math.random() * 720 - 360}deg;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.08}s`;
+      host.append(b);
+      setTimeout(() => b.remove(), 1100);
+    }
+  }
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast"; t.textContent = msg; app.append(t);
+    setTimeout(() => t.classList.add("out"), 2200); setTimeout(() => t.remove(), 2600);
+  }
 
   // Landing (907:2247)
   const STEPS = () => [
@@ -173,6 +316,40 @@
     if (m.big) return `<span class="coinimg crop2m"><img src="${IMG}${m.color}.webp" alt=""></span>`;
     return `<img class="coinimg color ${m.tier === "k500" ? "round" : ""}" src="${IMG}${m.color}.webp" alt="">`;
   };
+  // Overall promo earnings: a pure function of progress (ladder gifts collected + raffles entered).
+  const earnings = () => {
+    const t = { units: 0, emoney: 0, cash: 0, raffles: Math.min(state.raffleLevel, 4) };
+    STEPS().filter((x) => x.done).forEach((x) => {
+      if (x.icon === "sim") t.units += +x.label[0];
+      else if (x.icon === "emoney") t.emoney += +x.label[0];
+      else t.cash += +x.label[1];
+    });
+    return t;
+  };
+  const SHORT = { k500: "EGP 500K", m1: "EGP 1M", m15: "EGP 1.5M", m2: "EGP 2M" };
+  const raffleStatus = () => {
+    const n = Math.min(state.raffleLevel, 4);
+    const entered = MEDALS.slice(0, n);
+    const next = MEDALS[n];
+    const nextLine = next
+      ? `Next: <b>${RAFFLE_INFO[next.tier].amount}</b> draw at ${RAFFLE_INFO[next.tier].days} active days`
+      : "You're in every Mega Gift draw. Good luck!";
+    if (!n) return `
+      <div class="r-status none">
+        <span class="rs-ic">🎟️</span>
+        <div class="rs-txt"><b>You're not in a raffle yet</b><small>Reach 5 active days to enter the <b>EGP 500,000</b> draw on Jan 7</small></div>
+      </div>`;
+    const latest = RAFFLE_INFO[entered[n - 1].tier];
+    return `
+      <div class="r-status in">
+        <span class="rs-ic">🎟️</span>
+        <div class="rs-txt">
+          <b>${n > 1 ? `You're in ${n} Mega Gift raffles` : `You're in the ${latest.amount} raffle`}</b>
+          <div class="rs-chips">${entered.map((m) => `<span class="rs-chip">✓ ${SHORT[m.tier]} · ${RAFFLE_INFO[m.tier].date.replace(", 2027", "")}</span>`).join("")}</div>
+          <small>${nextLine}</small>
+        </div>
+      </div>`;
+  };
   const raffleChip = () => {
     if (state.raffleLevel === 0) { const n = Math.max(5 - daysDone(), 1); return `${n} ${n === 1 ? "day" : "days"} to EGP 500K`; }
     if (state.raffleLevel >= 4) return "All raffles entered";
@@ -188,6 +365,31 @@
     ["rule_gift", "Redeeming gifts",
       "Redeem from the gift pop-up, this page, Cashback gifts on the home screen, or the USSD short code in your SMS. Gifts must be redeemed within 7 days."],
   ];
+  const earnCard = () => {
+    const e = earnings();
+    const P = state.persona && PERSONAS[state.persona.score];
+    const tile = (icon, val, pre, label) => `<div class="et">
+        ${icon}<span class="ev">${pre}<span data-tween="${val}">${val.toLocaleString("en")}</span></span><span class="el">${label}</span>
+      </div>`;
+    return `
+        <div class="ent" style="${ent(0.42, { y: 36, s: 0.94 })}">
+          <div class="card earn">
+            <button class="earn-persona press" data-act="persona" aria-label="${P ? `Your 2026 persona: ${P.name}` : "Play 2026 Rewind"}">
+              <span class="ep-emoji ${P ? "" : "empty"}">${P ? P.emoji : "🎁"}</span>
+              <span class="ep-txt"><small>${P ? "Your 2026 persona" : "2026 Rewind"}</small><b>${P ? P.name : "Play to unlock your persona"}</b></span>
+              <img class="chev" src="${IMG}icon_chevron_right.svg" alt="">
+            </button>
+            <div class="earn-label">Total earned in the promo</div>
+            <div class="earn-grid">
+              ${tile(art("sim", 30), e.units, "", "units")}
+              ${tile(art("emoney", 30), e.emoney, "", "eMoney")}
+              ${tile(art("money", 30), e.cash, "EGP ", "cash")}
+              <div class="et"><span class="et-coin"><img src="${IMG}coin_mega.webp" alt=""></span><span class="ev"><span data-tween="${e.raffles}">${e.raffles}</span>/4</span><span class="el">raffles entered</span></div>
+            </div>
+            ${P ? `<div class="earn-extra">${art("gift", 20)}<span>+ 5 gifts from 2026 Rewind</span></div>` : ""}
+          </div>
+        </div>`;
+  };
   SCREENS.landing = () => {
     const weeks = [["Week 1", "1–7 Jan"], ["Week 2", "8–14 Jan"], ["Week 3", "15–21 Jan"], ["Week 4", "22–28 Jan"]];
     const tabs = weeks.map(([w, d], i) =>
@@ -210,7 +412,7 @@
       return `<div class="m-ent" style="${ent(0.55 + i * 0.09, { y: 14, s: 0.5, b: 2 })}">
         <button class="medal press ${m.big ? "big" : ""} ${unlocked ? "unlocked" : ""}" data-act="raffle" data-tier="${m.tier}" aria-label="Raffle after ${m.date}${unlocked ? "" : " (locked)"}">
           ${medalImage(m, unlocked)}
-          <span class="date">${m.date}</span>
+          <span class="date ${unlocked ? "entered" : ""}">${unlocked ? "✓ Entered" : m.date}</span>
           ${unlocked ? "" : `<span class="lock"><img src="${IMG}icon_lock.svg" alt=""></span>`}
         </button>
       </div>`;
@@ -231,6 +433,7 @@
     <div class="scroll">
       <div class="landing-content">
         <div class="landing-bg"><img src="${IMG}bg_landing.webp" alt=""></div>
+        ${LIGHTS}
 
         <div class="ent" style="${ent(0.05, { y: -12, s: 1, b: 0 })}">
           ${header(`<div class="ent bouncy" style="${ent(0.15, { x: 40, y: 0, s: 0.85 })}">
@@ -239,7 +442,7 @@
         </div>
 
         <div class="hero">
-          <div class="ent bouncy" style="${ent(0.1, { y: -60, s: 0.4, b: 10 })}">${art("flame", 100, "flame")}</div>
+          <div class="ent bouncy" style="${ent(0.1, { y: -60, s: 0.4, b: 10 })}"><span class="flame-wrap">${art("flame", 100, "flame")}${SANTA_HAT}</span></div>
           <div class="ent" style="${ent(0.2, { y: 18 })}">
             <div class="day">Day <span data-count="${today()}" data-fmt="day"></span>/ 7</div>
             <div class="week">Week 1</div>
@@ -249,6 +452,8 @@
             <div class="tag ent" style="${ent(0.36, { y: 18 })}">Enjoy a gift every single day</div>
           </div>
         </div>
+
+        ${earnCard()}
 
         <div class="ent" style="${ent(0.5, { y: 40, s: 0.94 })}">
           <div class="card ladder">
@@ -268,6 +473,7 @@
               <div class="track"><div class="fill tr" style="--fill:${(RAFFLE_FILL[state.raffleLevel] / 319 * 100).toFixed(2)}%"></div></div>
               <div class="medals">${medals}</div>
             </div>
+            <div class="m-ent" style="${ent(0.45, { y: 12, s: 0.96, b: 2 })}">${raffleStatus()}</div>
             <div class="active-row">
               ${art("activeDays", 24, "ad")}
               <span class="cnt"><span data-count="${daysDone()}" data-fmt="active"></span>/30 active days</span>
@@ -639,6 +845,21 @@
     let timer = setTimeout(tick, (initialDelay + step) * 1000);
   }
 
+  function tween(node, target, delay) {
+    if (!delay || reduceMotion || !target) { node.textContent = target.toLocaleString("en"); return; }
+    node.textContent = "0";
+    const dur = 900;
+    setTimeout(() => {
+      const t0 = performance.now();
+      const f = (t) => {
+        const k = Math.min((t - t0) / dur, 1), v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        node.textContent = v.toLocaleString("en");
+        if (k < 1) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }, delay * 1000);
+  }
+
   function mountLanding(el, fresh) {
     const scroll = el.querySelector(".scroll");
     const hero = el.querySelector(".hero");
@@ -650,6 +871,9 @@
     // Day N/7 count-up (hero) — counts once the hero has faded in.
     const day = el.querySelector('[data-count][data-fmt="day"]');
     countUp(day, today(), { initialDelay: 0.45, step: 0.11, animate: fresh });
+
+    // Earnings counter: tween every total up from 0.
+    el.querySelectorAll("[data-tween]").forEach((n) => tween(n, +n.dataset.tween, fresh ? 0.7 : 0));
 
     // Mega card: comes alive once mostly visible.
     const active = el.querySelector('[data-count][data-fmt="active"]');
@@ -726,10 +950,28 @@
   const ACTIONS = {
     none() {},
     back: pop,
-    startQuiz() { state.selectedAnswer = null; state.answerConfirmed = false; push({ s: "question" }); },
-    answer(t) { if (state.answerConfirmed) return; state.selectedAnswer = +t.dataset.i; refresh(); },
-    confirm() { if (state.selectedAnswer === null) return; state.answerConfirmed = true; refresh(); },
-    toResults() { push({ s: "results" }); },
+    startQuiz() { state.quiz = QUIZ.map(() => ({ sel: null, conf: false })); push({ s: "question", q: 0 }); },
+    answer(t) {
+      const a = state.quiz[top().q || 0];
+      if (a.conf) return; a.sel = +t.dataset.i; refresh();
+    },
+    confirm() {
+      const n = top().q || 0, a = state.quiz[n];
+      if (a.sel === null) return; a.conf = true; refresh();
+      const won = a.sel === QUIZ[n].correct;
+      if (navigator.vibrate) navigator.vibrate(won ? [20, 60, 30] : 15);
+      if (won && current) burst(current.querySelector(".q-prize"));
+    },
+    nextQ() {
+      const n = top().q || 0;
+      if (n < QUIZ.length - 1) { push({ s: "question", q: n + 1 }); return; }
+      const ok = QUIZ.map((x, i) => !!(state.quiz[i] && state.quiz[i].conf && state.quiz[i].sel === x.correct));
+      savePersona({ score: ok.filter(Boolean).length, ok });
+      push({ s: "results" });
+    },
+    skipQ() { const a = state.quiz[top().q || 0]; a.sel = null; a.conf = false; ACTIONS.nextQ(); },
+    sharePersona() { sharePersona(); },
+    persona() { if (state.persona) push({ s: "results" }); else goRoot(); },
     redeemResults() { present("congratsGift", "results"); },
     goLanding: goToLanding,
     gifts() { push({ s: "gifts" }); },
@@ -801,11 +1043,20 @@
   // Deep links (same ids as the iOS -startScreen launch argument)
   // ---------------------------------------------------------------------------
   const DEEP_LINKS = {
-    question: () => [{ s: "question" }],
-    questionSelected: () => { state.selectedAnswer = 1; return [{ s: "question" }]; },
-    questionAnswered: () => { state.selectedAnswer = 1; state.answerConfirmed = true; return [{ s: "question" }]; },
-    results: () => [{ s: "results" }],
-    congratsGift: () => { pendingSheet = ["congratsGift", "results"]; return [{ s: "results" }]; },
+    question: () => { state.quiz = QUIZ.map(() => ({ sel: null, conf: false })); return [{ s: "question", q: 0 }]; },
+    questionSelected: () => { state.quiz = QUIZ.map(() => ({ sel: null, conf: false })); state.quiz[0].sel = 1; return [{ s: "question", q: 0 }]; },
+    questionAnswered: () => { state.quiz = QUIZ.map(() => ({ sel: null, conf: false })); state.quiz[0] = { sel: 0, conf: true }; return [{ s: "question", q: 0 }]; },
+    questionWrong: () => { state.quiz = QUIZ.map(() => ({ sel: null, conf: false })); state.quiz[0] = { sel: 1, conf: true }; return [{ s: "question", q: 0 }]; },
+    results: () => { if (!state.persona) savePersona(personaFor(4)); return [{ s: "results" }]; },
+    // Persona results by score (0–5 correct); also saves it so the emoji shows on the promo page.
+    persona0: () => { savePersona(personaFor(0)); return [{ s: "results" }]; },
+    persona1: () => { savePersona(personaFor(1)); return [{ s: "results" }]; },
+    persona2: () => { savePersona(personaFor(2)); return [{ s: "results" }]; },
+    persona3: () => { savePersona(personaFor(3)); return [{ s: "results" }]; },
+    persona4: () => { savePersona(personaFor(4)); return [{ s: "results" }]; },
+    persona5: () => { savePersona(personaFor(5)); return [{ s: "results" }]; },
+    landingNoPersona: () => { savePersona(null); return [{ s: "landing" }]; },
+    congratsGift: () => { if (!state.persona) savePersona(personaFor(4)); pendingSheet = ["congratsGift", "results"]; return [{ s: "results" }]; },
     landing: () => [{ s: "landing" }],
     // Raffle component variants on the landing page
     landingRaffle500k: () => { state.raffleLevel = 1; return [{ s: "landing" }]; },
@@ -843,6 +1094,8 @@
     if (e.s === "processing") id = "processing";
     if (e.s === "celebration") id = { cash: "celebrationCash", units: "celebrationUnits", emoney: "celebrationEmoney" }[e.kind];
     if (e.s === "raffle") id = { k500: "raffle500k", m1: "raffle1m", m15: "raffle15m", m2: "raffle2m" }[e.tier];
+    if (e.s === "question") id = "question";
+    if (e.s === "results") id = "persona" + (state.persona ? state.persona.score : 4);
     if (e.s === "intro") id = "";
     const url = location.pathname + location.search + (id ? "#" + id : "");
     history.replaceState(history.state, "", url);
@@ -856,10 +1109,11 @@
   setScale();
 
   function boot(reset) {
+    snowLayer();
     if (reset) {
       removeSheet(true);
       Object.assign(state, { stack: [{ s: "intro" }], justUnlocked: null, giftsToRedeem: 3, giftsTab: 0,
-        selectedAnswer: null, answerConfirmed: false, openRules: new Set([0, 1, 2, 3]), megaLive: false, raffleLevel: 0 });
+        quiz: [], openRules: new Set([0, 1, 2, 3]), megaLive: false, raffleLevel: 0 });
     }
     pendingSheet = null;
     const link = decodeURIComponent(location.hash.slice(1));
