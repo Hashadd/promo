@@ -79,14 +79,15 @@
       <rect x="4" y="36" width="42" height="12" rx="6" fill="#fff"/>
       <circle cx="58" cy="32" r="6.5" fill="#fff"/>
     </svg>`;
+  const flakes = (n, slow = 0) => Array.from({ length: n }, () => {
+    const z = 3 + Math.random() * 5, dur = 8 + Math.random() * 9 - slow;
+    return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--dur:${dur.toFixed(1)}s;--del:${(-Math.random() * dur).toFixed(1)}s;--dx:${(Math.random() * 70 - 35).toFixed(0)}px;--o:${(0.55 + Math.random() * 0.45).toFixed(2)}"></i>`;
+  }).join("");
   function snowLayer() {
     if (reduceMotion || app.querySelector(".xmas")) return;
     const d = document.createElement("div");
     d.className = "xmas"; d.setAttribute("aria-hidden", "true");
-    d.innerHTML = Array.from({ length: 34 }, () => {
-      const z = 3 + Math.random() * 5;
-      return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--dur:${(8 + Math.random() * 9).toFixed(1)}s;--del:${(-Math.random() * 17).toFixed(1)}s;--dx:${(Math.random() * 70 - 35).toFixed(0)}px;--o:${(0.55 + Math.random() * 0.45).toFixed(2)}"></i>`;
-    }).join("");
+    d.innerHTML = flakes(34);
     app.append(d);
   }
 
@@ -386,7 +387,6 @@
               ${tile(art("money", 30), e.cash, "EGP ", "cash")}
               <div class="et"><span class="et-coin"><img src="${IMG}coin_mega.webp" alt=""></span><span class="ev"><span data-tween="${e.raffles}">${e.raffles}</span>/4</span><span class="el">raffles entered</span></div>
             </div>
-            ${P ? `<div class="earn-extra">${art("gift", 20)}<span>+ 5 gifts from 2026 Rewind</span></div>` : ""}
           </div>
         </div>`;
   };
@@ -434,6 +434,7 @@
       <div class="landing-content">
         <div class="landing-bg"><img src="${IMG}bg_landing.webp" alt=""></div>
         ${LIGHTS}
+        ${reduceMotion ? "" : `<div class="hero-snow" aria-hidden="true">${flakes(26, 3)}</div>`}
 
         <div class="ent" style="${ent(0.05, { y: -12, s: 1, b: 0 })}">
           ${header(`<div class="ent bouncy" style="${ent(0.15, { x: 40, y: 0, s: 0.85 })}">
@@ -817,6 +818,7 @@
   // Per-screen behaviour (motion hooks)
   // ---------------------------------------------------------------------------
   function mount(el, entry, fresh) {
+    app.classList.toggle("on-landing", entry.s === "landing");
     if (entry.s === "landing") mountLanding(el, fresh);
     if (entry.s === "processing") {
       processingTimer = setTimeout(() => {
@@ -865,6 +867,9 @@
     const hero = el.querySelector(".hero");
     const bg = el.querySelector(".landing-bg");
     const mega = el.querySelector(".mega");
+    // Snow falls only over the hero: stop it where the hero ends.
+    const hs = el.querySelector(".hero-snow");
+    if (hs && hero) hs.style.setProperty("--hero-end", `${hero.offsetTop + hero.offsetHeight + 8}px`);
     const k = el.clientWidth / 375;
     const bgH = 676 * k;
 

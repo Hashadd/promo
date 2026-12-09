@@ -651,3 +651,17 @@ p { margin: 0; }
 }
 /* Gift banner text follows the banner colour (overrides the original small prize row styles). */
 .q-prize .qp-txt b, .q-prize .qp-txt small { color: inherit; }
+
+/* Landing: snow only over the hero, the global layer is hidden there */
+.on-landing > .xmas { display: none; }
+.landing-content > .hero-snow {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--hero-end, 330px); z-index: 0;
+  pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent);
+}
+.hero-snow i {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: var(--o);
+  box-shadow: 0 0 2px rgba(120,140,170,.6);
+  animation: snowHero var(--dur) linear var(--del) infinite;
+}
+@keyframes snowHero { to { transform: translate3d(var(--dx), calc(var(--hero-end, 330px) + 12px), 0); } }
