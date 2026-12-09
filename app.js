@@ -63,22 +63,31 @@
   const ent = (d, { x = 0, y = 24, s = 0.96, b = 6 } = {}) =>
     `--d:${d}s;--ex:${x}px;--ey:${y}px;--es:${s};--eb:${b}px`;
 
-  // Christmas: twinkling string lights across the top of the red screens.
-  const LIGHTS = (() => {
-    const cols = ["#FECB00", "#E60000", "#00A651", "#FFFFFF", "#3FA9F5"];
-    const bulbs = Array.from({ length: 13 }, (_, i) => {
-      const x = 14 + i * 29, y = 10 + Math.sin((i / 12) * Math.PI * 4) * -6 + 8;
-      return `<g transform="translate(${x} ${y})"><rect x="-2.5" y="-3" width="5" height="4" rx="1" fill="#2b2b2b"/><ellipse class="bulb" style="--c:${cols[i % cols.length]};--tw:${(i % 4) * 0.35}s" cx="0" cy="6" rx="4.2" ry="6.2"/></g>`;
-    }).join("");
-    const wire = Array.from({ length: 49 }, (_, i) => { const x = i * 7.8; return `${i ? "L" : "M"}${x.toFixed(1)} ${(7 + Math.sin((x - 14) / 29 / 12 * Math.PI * 4) * -6 + 8).toFixed(1)}`; }).join(" ");
-    return `<svg class="lights" viewBox="0 0 375 34" preserveAspectRatio="none" aria-hidden="true"><path d="${wire}" fill="none" stroke="#1d1d1d" stroke-width="1.4"/>${bulbs}</svg>`;
-  })();
-  const SANTA_HAT = `<svg class="santa-hat" viewBox="0 0 64 56" aria-hidden="true">
+  // Festive 2027: gold year whose last digit rolls 6 → 7 like a counter, then sparkles.
+  const SANTA_HAT = `<svg class="yr-hat" viewBox="0 0 64 56" aria-hidden="true">
       <path d="M8 40 C 12 18, 30 4, 46 8 C 56 11, 60 22, 58 30 L 52 26 C 50 20, 44 17, 40 20 C 36 26, 40 34, 40 40 Z" fill="#D60000"/>
       <path d="M40 20 C 44 17, 50 20, 52 26 L 58 30 C 58 24, 54 16, 46 14 Z" fill="#A00000" opacity=".55"/>
       <rect x="4" y="36" width="42" height="12" rx="6" fill="#fff"/>
       <circle cx="58" cy="32" r="6.5" fill="#fff"/>
     </svg>`;
+  const BAUBLE = (c, hi) => `<svg viewBox="0 0 30 40" aria-hidden="true"><rect x="11" y="0" width="8" height="7" rx="1.5" fill="#E7B640"/><circle cx="15" cy="23" r="14" fill="${c}"/><path d="M3 21 Q15 27 27 21" stroke="${hi}" stroke-width="2" fill="none" opacity=".8"/><ellipse cx="10" cy="17" rx="3.5" ry="5" fill="#fff" opacity=".45" transform="rotate(25 10 17)"/></svg>`;
+  const HOLLY = `<svg class="yr-holly" viewBox="0 0 60 40" aria-hidden="true">
+      <path d="M30 22 C 22 10, 10 10, 2 14 C 8 16, 6 22, 12 22 C 10 28, 18 28, 20 26 C 22 30, 28 28, 30 22 Z" fill="#0E8A3A"/>
+      <path d="M30 22 C 38 10, 50 10, 58 14 C 52 16, 54 22, 48 22 C 50 28, 42 28, 40 26 C 38 30, 32 28, 30 22 Z" fill="#12A247"/>
+      <circle cx="26" cy="24" r="5" fill="#E60000"/><circle cx="34" cy="24" r="5" fill="#C40000"/><circle cx="30" cy="17" r="5" fill="#FF2A2A"/>
+      <circle cx="28.5" cy="15.5" r="1.4" fill="#fff" opacity=".7"/>
+    </svg>`;
+  // Festive 2027: gold year whose last digit rolls 6 → 7 like a counter, then the 7 gets a Santa hat.
+  const FESTIVE_2027 = `<div class="yr" role="img" aria-label="2027">
+      <span class="yr-glow"></span>
+      <span class="yr-bauble b1">${BAUBLE("#E60000", "#FFB3B3")}</span>
+      <span class="yr-bauble b2">${BAUBLE("#F5B300", "#FFF2B8")}</span>
+      <span class="yr-bauble b3">${BAUBLE("#0E8A3A", "#9BE3B4")}</span>
+      <span class="yr-d">2</span><span class="yr-d">0</span><span class="yr-d">2</span><span class="yr-last"><span class="yr-roll"><span class="yr-col"><span>6</span><span>7</span></span></span>${SANTA_HAT}</span>
+      ${HOLLY}
+      <i class="yr-spark" style="--sx:-6%;--sy:8%;--sd:0s"></i><i class="yr-spark" style="--sx:100%;--sy:70%;--sd:.5s"></i>
+      <i class="yr-spark" style="--sx:88%;--sy:92%;--sd:.9s"></i><i class="yr-spark" style="--sx:24%;--sy:-4%;--sd:1.3s"></i>
+    </div>`;
   const flakes = (n, slow = 0) => Array.from({ length: n }, () => {
     const z = 3 + Math.random() * 5, dur = 8 + Math.random() * 9 - slow;
     return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--dur:${dur.toFixed(1)}s;--del:${(-Math.random() * dur).toFixed(1)}s;--dx:${(Math.random() * 70 - 35).toFixed(0)}px;--o:${(0.55 + Math.random() * 0.45).toFixed(2)}"></i>`;
@@ -106,7 +115,6 @@
   // Promo Intro (940:4555): dark "BG 1" background, white copy, no tiles
   SCREENS.intro = () => `
     <div class="intro-bg"><img src="${IMG}bg_raffle.webp" alt=""></div>
-    ${LIGHTS}
     <div class="scroll">
       ${header("", true, "none")}
       <div class="intro-body">
@@ -433,7 +441,6 @@
     <div class="scroll">
       <div class="landing-content">
         <div class="landing-bg"><img src="${IMG}bg_landing.webp" alt=""></div>
-        ${LIGHTS}
         ${reduceMotion ? "" : `<div class="hero-snow" aria-hidden="true">${flakes(26, 3)}</div>`}
 
         <div class="ent" style="${ent(0.05, { y: -12, s: 1, b: 0 })}">
@@ -443,7 +450,7 @@
         </div>
 
         <div class="hero">
-          <div class="ent bouncy" style="${ent(0.1, { y: -60, s: 0.4, b: 10 })}"><span class="flame-wrap">${art("flame", 100, "flame")}${SANTA_HAT}</span></div>
+          <div class="ent bouncy" style="${ent(0.1, { y: -40, s: 0.6, b: 10 })}">${FESTIVE_2027}</div>
           <div class="ent" style="${ent(0.2, { y: 18 })}">
             <div class="day">Day <span data-count="${today()}" data-fmt="day"></span>/ 7</div>
             <div class="week">Week 1</div>
@@ -868,6 +875,8 @@
     const bg = el.querySelector(".landing-bg");
     const mega = el.querySelector(".mega");
     // Snow falls only over the hero: stop it where the hero ends.
+    // Confetti pop as the year's last digit lands on 7.
+    if (fresh) { const yr = el.querySelector(".yr"); setTimeout(() => { if (current === el) burst(yr); }, 1750); }
     const hs = el.querySelector(".hero-snow");
     if (hs && hero) hs.style.setProperty("--hero-end", `${hero.offsetTop + hero.offsetHeight + 8}px`);
     const k = el.clientWidth / 375;
@@ -1133,7 +1142,7 @@
 
   // Warm the image cache for the next screens.
   window.addEventListener("load", () => {
-    ["bg_landing.webp", "flame.webp", "coin_mega.webp", "bg_celebration_red.webp", "reward_cash.png", "reward_units.png", "reward_emoney.png", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp", "coin_2m_full.webp"]
+    ["bg_landing.webp", "coin_mega.webp", "bg_celebration_red.webp", "reward_cash.png", "reward_units.png", "reward_emoney.png", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp", "coin_2m_full.webp"]
       .forEach((f) => { const i = new Image(); i.src = IMG + f; });
   });
 })();

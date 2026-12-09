@@ -631,12 +631,6 @@ p { margin: 0; }
   animation: snow var(--dur) linear var(--del) infinite;
 }
 @keyframes snow { to { transform: translate3d(var(--dx), calc(100dvh + 24px), 0); } }
-.lights { position: absolute; left: 0; top: var(--safe-top); width: 100%; height: 34px; z-index: 1; pointer-events: none; overflow: visible; }
-.lights .bulb { fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); animation: twinkle 1.4s ease-in-out var(--tw) infinite alternate; }
-@keyframes twinkle { from { opacity: 1; } to { opacity: .35; } }
-.screen-intro .lights { z-index: 1; }
-.flame-wrap { position: relative; display: block; }
-.santa-hat { position: absolute; width: 58px; height: 51px; left: 46px; top: -14px; transform: rotate(16deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
 /* Snow resting on the cards */
 .card::before {
   content: ""; position: absolute; left: 14px; right: 14px; top: -7px; height: 17px; z-index: 0; pointer-events: none;
@@ -647,7 +641,11 @@ p { margin: 0; }
 .mega .coin { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .xmas { display: none; }
-  .lights .bulb, .qp-art, .qp-rays { animation: none; }
+  .qp-art, .qp-rays { animation: none; }
+  .yr-col { animation: none; transform: translateY(-1.04em); }
+  .yr-spark { animation: none; opacity: 0; }
+  .yr-hat { animation: none; opacity: 1; transform: rotate(18deg); }
+  .yr-bauble, .yr-glow { animation: none; }
 }
 /* Gift banner text follows the banner colour (overrides the original small prize row styles). */
 .q-prize .qp-txt b, .q-prize .qp-txt small { color: inherit; }
@@ -665,3 +663,49 @@ p { margin: 0; }
   animation: snowHero var(--dur) linear var(--del) infinite;
 }
 @keyframes snowHero { to { transform: translate3d(var(--dx), calc(var(--hero-end, 330px) + 12px), 0); } }
+
+/* Festive 2027 in the hero: gold year, last digit rolls 6 → 7 */
+.yr {
+  position: relative; display: flex; justify-content: center; align-items: center; height: 100px;
+  font-family: "DM Sans"; font-weight: 1000; font-size: 90px; line-height: 1.04; letter-spacing: -3px;
+  width: max-content; margin: 0 auto; isolation: isolate;
+}
+.yr-d, .yr-roll { filter: drop-shadow(0 3px 0 #9A5B00) drop-shadow(0 10px 16px rgba(80,0,0,.45)); }
+.yr-d, .yr-col > span {
+  background: linear-gradient(180deg, #FFF8D6 0%, #FFE07A 30%, #F5B300 62%, #C98400 78%, #FFE89A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.yr-roll { display: block; height: 1.04em; overflow: hidden; }
+.yr-col { display: flex; flex-direction: column; animation: yrRoll 1.1s cubic-bezier(.34,1.45,.55,1) 1s both; }
+.yr-col > span { display: block; height: 1.04em; }
+@keyframes yrRoll { 0% { transform: translateY(0); } 25% { transform: translateY(.12em); } 100% { transform: translateY(-1.04em); } }
+.no-enter .yr-col { animation: none; transform: translateY(-1.04em); }
+.yr-spark {
+  position: absolute; left: var(--sx); top: var(--sy); width: 16px; height: 16px; pointer-events: none; opacity: 0;
+  background: #FFF3B0; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px #FFD54A);
+  animation: yrSpark 1.8s ease-in-out calc(2s + var(--sd)) infinite;
+}
+@keyframes yrSpark { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.yr .confetti { left: 72%; top: 45%; }
+
+/* Festive extras around the year */
+.yr-glow { position: absolute; left: 50%; top: 50%; width: 260px; height: 150px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,214,90,.42), rgba(255,170,0,.12) 60%, transparent); z-index: -1;
+  animation: yrGlow 3s ease-in-out 2s infinite alternate; }
+@keyframes yrGlow { from { opacity: .7; transform: translate(-50%, -50%) scale(.95); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+.yr-last { position: relative; display: block; height: 1.04em; }
+.yr-hat { position: absolute; width: 50px; height: 44px; right: -14px; top: -16px; opacity: 0; transform-origin: 30% 90%;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.3)); animation: hatDrop .7s cubic-bezier(.3,1.6,.5,1) 2.15s both; }
+@keyframes hatDrop { 0% { opacity: 0; transform: translateY(-46px) rotate(-30deg) scale(.6); } 60% { opacity: 1; } 100% { opacity: 1; transform: translateY(0) rotate(18deg) scale(1); } }
+.no-enter .yr-hat { animation: none; opacity: 1; transform: rotate(18deg); }
+.yr-bauble { position: absolute; top: -22px; width: 22px; transform-origin: 50% -40px; animation: bauble 2.6s ease-in-out infinite alternate; }
+.yr-bauble::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 40px; background: rgba(255,230,160,.85); transform: translateX(-50%); }
+.yr-bauble svg { display: block; width: 100%; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.yr-bauble.b1 { left: -46px; top: -4px; width: 24px; }
+.yr-bauble.b2 { right: -46px; top: 6px; width: 20px; animation-delay: -1.2s; }
+.yr-bauble.b2::before { height: 30px; }
+.yr-bauble.b3 { left: -20px; top: -30px; width: 16px; animation-delay: -.6s; }
+.yr-bauble.b3::before { height: 24px; }
+@keyframes bauble { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.yr-holly { position: absolute; left: -44px; bottom: -6px; width: 48px; transform: rotate(-14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
