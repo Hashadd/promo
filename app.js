@@ -49,15 +49,15 @@
     gift: ["gift_box", 135.15, 110.85, -17.58, -5.3],
     rewind: ["rewind_icon", 149, 122.21, -24.5, -10.82],
     rocket: ["rocket", 137.46, 112.75, -17.96, -6.82],
-    sim: ["sim_stack", 146.67, 120.3, -20.49, -9.01],
-    money: ["money_stack", 146.67, 120.3, -20.49, -9.01],
-    emoney: ["wallet_emoney", 146.67, 120.3, -20.49, -9.01],
+    sim: ["reward_units.png", 100, 100, 0, 0],
+    money: ["reward_cash.png", 100, 100, 0, 0],
+    emoney: ["reward_emoney.png", 100, 100, 0, 0],
     flame: ["flame", 137.48, 112.76, -18.74, -3.59],
     activeDays: ["active_days_icon", 117.5, 117.5, -8.75, -4.41],
   };
   const art = (key, size, cls = "") => {
     const [n, w, h, l, t] = CROPS[key];
-    return `<span class="crop ${cls}" style="width:${size}px;height:${size}px"><img src="${IMG}${n}.webp" alt="" style="width:${w}%;height:${h}%;left:${l}%;top:${t}%"></span>`;
+    return `<span class="crop ${cls}" style="width:${size}px;height:${size}px"><img src="${IMG}${n.includes(".") ? n : n + ".webp"}" alt="" style="width:${w}%;height:${h}%;left:${l}%;top:${t}%"></span>`;
   };
   /** Entrance animation vars (mirrors SwiftUI .entrance(delay:x:y:scale:blur:)) */
   const ent = (d, { x = 0, y = 24, s = 0.96, b = 6 } = {}) =>
@@ -553,7 +553,7 @@
   const REWARDS = {
     cash: { amount: "EGP 10", art: () => art("money", 180) },
     units: { amount: "700 units", art: () => art("sim", 180) },
-    emoney: { amount: "10 eMoney", art: () => `<span class="wallet"><img src="${IMG}wallet_emoney.webp" alt=""></span>` },
+    emoney: { amount: "10 eMoney", art: () => art("emoney", 180) },
   };
   const DEFAULT_TX = { cash: 0, units: 1, emoney: 2 };
   SCREENS.celebration = (e) => {
@@ -974,7 +974,8 @@
       savePersona({ score: ok.filter(Boolean).length, ok });
       push({ s: "results" });
     },
-    skipQ() { const a = state.quiz[top().q || 0]; a.sel = null; a.conf = false; ACTIONS.nextQ(); },
+    // "Skip for now" leaves the whole Rewind and opens the main promo; it can be played later from there.
+    skipQ() { state.quiz = []; goToLanding(); },
     sharePersona() { sharePersona(); },
     persona() { if (state.persona) push({ s: "results" }); else goRoot(); },
     redeemResults() { present("congratsGift", "results"); },
@@ -1132,7 +1133,7 @@
 
   // Warm the image cache for the next screens.
   window.addEventListener("load", () => {
-    ["bg_landing.webp", "flame.webp", "coin_mega.webp", "bg_celebration_red.webp", "money_stack.webp", "sim_stack.webp", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp", "coin_2m_full.webp"]
+    ["bg_landing.webp", "flame.webp", "coin_mega.webp", "bg_celebration_red.webp", "reward_cash.png", "reward_units.png", "reward_emoney.png", "congrats_hero_band.webp", "bg_raffle.webp", "coin_500k.webp", "coin_1m.webp", "coin_15m.webp", "coin_2m.webp", "coin_2m_full.webp"]
       .forEach((f) => { const i = new Image(); i.src = IMG + f; });
   });
 })();
