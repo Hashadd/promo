@@ -18,7 +18,7 @@
     giftsToRedeem: 3,
     giftsTab: 0,
     quiz: [],               // per question: { sel: option index | null, conf: confirmed? }
-    persona: loadPersona(), // { score, ok: [bool×5] } — saved on this device so the emoji stays all month
+    persona: loadPersona(), // { score, cohort, ok: [bool×5] } — saved on this device so the emoji stays all month
     openRules: new Set([0, 1, 2, 3]),
     megaLive: false,
     raffleLevel: 0,         // Raffle component variant: 0 None · 1 500k · 2 1M · 3 1.5M · 4 2M (tiers unlocked)
@@ -26,11 +26,11 @@
   };
   const top = () => state.stack[state.stack.length - 1];
   function loadPersona() {
-    try { const p = JSON.parse(localStorage.getItem("promo27.persona")); return p && p.score >= 0 && p.score <= 5 ? p : null; } catch (_) { return null; }
+    try { const p = JSON.parse(localStorage.getItem("promo27.persona.v2")); return p && p.score >= 0 && p.score <= 5 && [1, 2, 3].includes(p.cohort) ? p : null; } catch (_) { return null; }
   }
   function savePersona(p) {
     state.persona = p;
-    try { p ? localStorage.setItem("promo27.persona", JSON.stringify(p)) : localStorage.removeItem("promo27.persona"); } catch (_) {}
+    try { p ? localStorage.setItem("promo27.persona.v2", JSON.stringify(p)) : localStorage.removeItem("promo27.persona.v2"); } catch (_) {}
   }
 
   // Demo progression: the preview opens on Day 4 (days 1–3 collected). Every completed transaction
@@ -129,46 +129,63 @@
       </div>
     </div>`;
 
-  // 2026 Rewind quiz (812:6364 / 814:7112 / 814:7217): five questions, each with a gift.
-  // A correct answer wins the question's gift; a wrong or skipped one still earns a consolation gift.
-  // NOTE: options for questions 2–5 are placeholder content (only question 1 exists in Figma).
+  // 2026 Rewind quiz. Question bank and cohorts come from questions_answers_final.xlsx.
+  // A correct answer wins the gift; a wrong one still earns a consolation gift.
+  // "dynamic" questions have no fixed answer in the sheet: the backend fills it from the customer's own
+  // activity (question 1 also needs the four contact names). The values here are demo data.
   const CONSOLATION = "50 units";
-  const QUIZ = [
-    { q: "Who did you transfer the most to in 2026?", gift: "10 free transfers", correct: 0,
-      opts: [["AH", "Ahmed Hashad", "vfn"], ["AB", "Ahmed Bebars", "dmn"], ["MM", "Mariam Mahmoud", "vfn"], ["OS", "Omar Sebak", "vfn"]] },
-    { q: "What was the last bill you paid?", gift: "2x Cashback on your next electricity bill", correct: 0,
-      opts: [["⚡", "Electricity"], ["💧", "Water"], ["🔥", "Gas"], ["🌐", "Internet"]] },
-    { q: "What service did you use the most this year?", gift: "2x Cashback on your next recharge", correct: 1,
-      opts: [["💸", "Send money"], ["📱", "Recharge"], ["🧾", "Bill payments"], ["👛", "Cash in"]] },
-    { q: "How many times did you recharge in 2026?", gift: "500 units", correct: 1,
-      opts: [["12", "12 times"], ["24", "24 times"], ["36", "36 times"], ["48", "48 times"]] },
-    { q: "In which month did you use Vodafone Cash the most?", gift: "100 units", correct: 3,
-      opts: [["🌸", "March"], ["☀️", "June"], ["🍂", "September"], ["❄️", "December"]] },
-  ];
-  // Persona by number of correct answers (index = score 0–5). Its emoji stays on the main page all month.
+  // A recipient saved in the customer's contacts shows initials + name; an unsaved one shows a person icon + number.
+  const PERSON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M12 14c-5 0-8.5 2.7-8.5 6.2 0 .5.4.8.8.8h15.4c.4 0 .8-.3.8-.8 0-3.5-3.5-6.2-8.5-6.2Z"/></svg>`;
+  const recipient = ({ name, number }) => name
+    ? [name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase(), name]
+    : [PERSON, `<bdi dir="ltr">${number.replace(/^(\d{3})(\d{4})(\d{4})$/, "$1 $2 $3")}</bdi>`];
+  const BANK = {
+    1: { q: "Who did you send money to the most in 2026?", dynamic: true, correct: 0,
+      opts: [{ name: "Ahmed Hashad" }, { name: "Ahmed Bebars" }, { number: "01012345678" }, { name: "Omar Sebak" }].map(recipient) },
+    2: { q: "What is Vodafone Cash's current cash out promo?", correct: 1,
+      opts: [["A", "1% cash out fee"], ["B", "1% fees redeemed as actual money on your wallet on values up to 30,000 EGP"], ["C", "2% cash out fee"], ["D", "5 EGP with max amount of 5,000 EGP"]] },
+    3: { q: "What are the services you can pay using Vodafone Cash?", correct: 3,
+      opts: [["⚡", "Electricity"], ["🔥", "Gas"], ["🚦", "Traffic Fines"], ["✅", "All of The Above"]] },
+    4: { q: "What is your most used service on Vodafone Cash in 2026?", dynamic: true, correct: 1,
+      opts: [["💸", "Money Transfer"], ["📱", "Recharges & Bundle Renewals"], ["🧾", "Utility Payments"], ["🌍", "International Money Transfer"]] },
+    5: { q: "What offer do you get when you recharge from Vodafone Cash?", correct: 3,
+      opts: [["A", "x10 Your Recharge"], ["B", "x20 Your Recharge"], ["C", "x30 Your Recharge"], ["D", "x50 Your Recharge"]] },
+    6: { q: "How many services can you pay with Vodafone Cash?", correct: 2,
+      opts: [["A", "5"], ["B", "10"], ["C", "25+"], ["D", "20"]] },
+    7: { q: "What is the current Money Transfer offer to Vodafone Cash wallets?", correct: 0,
+      opts: [["A", "Zero Transfer Fees"], ["B", "2 EGP Transfer Fees"], ["C", "0.5% Transfer Fees"], ["D", "5 EGP Transfer Fees"]] },
+  };
+  // 1: P2P active + cash active · 2: cash active, not P2P active · 3: neither.
+  // The backend picks the cohort; in this preview use ?cohort=2 or ?cohort=3 (default 1).
+  const COHORTS = { 1: [1, 2, 3, 4, 5], 2: [2, 3, 4, 5, 7], 3: [2, 3, 5, 6, 7] };
+  const GIFTS = ["10 free transfers", "2x Cashback on your next electricity bill", "2x Cashback on your next recharge", "500 units", "100 units"];
+  const quizFor = (cohort) => COHORTS[cohort].map((id, i) => ({ ...BANK[id], gift: GIFTS[i] }));
+  const askedCohort = new URLSearchParams(location.search).get("cohort");
+  const COHORT = Object.hasOwn(COHORTS, askedCohort) ? +askedCohort : 1;
+  const QUIZ = quizFor(COHORT);
+  // Four personas by number of correct answers. The emoji stays on the main page all month.
   const PERSONAS = [
-    { emoji: "🎁", name: "Fresh Starter", line: "2027 is your year. Every day is a new gift." },
-    { emoji: "🧭", name: "Curious Explorer", line: "You're just getting to know your wallet." },
-    { emoji: "🌟", name: "Rising Star", line: "Your money moves are starting to shine." },
-    { emoji: "⚡", name: "Smart Spender", line: "Quick, sharp and always on top of things." },
-    { emoji: "🚀", name: "Vodafone Cash Pro", line: "Almost perfect. Your wallet trusts you." },
-    { emoji: "👑", name: "Vodafone Cash King", line: "You know every move you made in 2026." },
+    { min: 5, emoji: "👑", name: "معلم الكاش", line: "You know every move you made in 2026." },
+    { min: 4, emoji: "🎯", name: "لعيب كاش", line: "Almost perfect. Your wallet trusts you." },
+    { min: 2, emoji: "😎", name: "فاهم الليلة", line: "Quick, sharp and getting better every day." },
+    { min: 0, emoji: "🔥", name: "لسه بيسخن", line: "2027 is your year. Every day is a new gift." },
   ];
-  const personaFor = (score) => ({ score, ok: QUIZ.map((_, i) => i < score) });
+  const personaOf = (score) => PERSONAS.find((x) => score >= x.min);
+  const personaFor = (score) => ({ score, cohort: COHORT, ok: QUIZ.map((_, i) => i < score) });
 
   SCREENS.question = (e) => {
     const n = e.q || 0;
     const Q = QUIZ[n];
     const a = state.quiz[n] || (state.quiz[n] = { sel: null, conf: false });
     const won = a.conf && a.sel === Q.correct;
-    const rows = Q.opts.map(([ini, name, font = "vfn"], i) => {
+    const rows = Q.opts.map(([ini, name], i) => {
       const sel = a.sel === i;
       const ok = a.conf && i === Q.correct;
       const bad = a.conf && sel && !ok;
       const radio = ok ? "icon_tick_green" : sel ? "radio_selected" : "radio_empty";
       return `<button class="answer ${ok ? "ok" : bad ? "bad" : sel ? "sel" : ""}" data-act="answer" data-i="${i}">
-          <span class="ini ${ini.length > 2 || /\p{Extended_Pictographic}/u.test(ini) ? "emo" : ""}">${ini}</span>
-          <span class="name ${font}">${name}</span>
+          <span class="ini ${/\p{Extended_Pictographic}/u.test(ini) ? "emo" : ""}">${ini}</span>
+          <span class="name vfn">${name}</span>
           <img class="radio" src="${IMG}${radio}.svg" alt="">
         </button>`;
     }).join("");
@@ -203,9 +220,9 @@
 
   // Results (814:7403): persona card (shareable) + every gift won.
   SCREENS.results = () => {
-    const p = state.persona || { score: 0, ok: [] };
-    const P = PERSONAS[p.score];
-    const rows = QUIZ.map((x, i) => {
+    const p = state.persona || personaFor(0);
+    const P = personaOf(p.score);
+    const rows = quizFor(p.cohort).map((x, i) => {
       const ok = !!p.ok[i];
       return `<div class="srow"><span class="mark ${ok ? "y" : "n"}">${ok ? "✓" : "✗"}</span><div class="txt"><b>${ok ? x.gift : CONSOLATION}</b><small>${x.q}</small></div></div>`;
     }).join("");
@@ -217,8 +234,8 @@
           <img class="bg" src="${IMG}bg_raffle.webp" alt="">
           <span class="pc-kick">My 2026 Rewind</span>
           <span class="pc-emoji ent bouncy" style="${ent(0.3, { y: 20, s: 0.2, b: 0 })}">${P.emoji}</span>
-          <span class="pc-you">I'm a</span>
-          <h1 class="pc-name">${P.name}</h1>
+          <span class="pc-you">My persona</span>
+          <h1 class="pc-name" lang="ar" dir="rtl">${P.name}</h1>
           <p class="pc-line">${P.line}</p>
           <span class="pc-score"><b>${p.score}/5</b> correct answers</span>
         </div>
@@ -242,7 +259,7 @@
   /** Draw the persona as a 1080×1350 image and hand it to the phone's share sheet (download as fallback). */
   async function sharePersona() {
     const p = state.persona; if (!p) return;
-    const P = PERSONAS[p.score];
+    const P = personaOf(p.score);
     const W = 1080, H = 1350, c = document.createElement("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d");
@@ -256,9 +273,9 @@
     g.textAlign = "center"; g.fillStyle = "#fff";
     g.font = "700 44px Vodafone, sans-serif"; g.globalAlpha = 0.85; g.fillText("MY 2026 REWIND", W / 2, 200); g.globalAlpha = 1;
     g.font = "300px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.fillText(P.emoji, W / 2, 590);
-    g.font = "700 54px Vodafone, sans-serif"; g.fillText("I'm a", W / 2, 720);
-    let fs = 104; g.font = `800 ${fs}px "DM Sans", sans-serif`;
-    while (g.measureText(P.name).width > W - 120 && fs > 50) { fs -= 4; g.font = `800 ${fs}px "DM Sans", sans-serif`; }
+    g.font = "700 54px Vodafone, sans-serif"; g.fillText("My persona", W / 2, 720);
+    let fs = 120; g.font = `700 ${fs}px Vodafone, sans-serif`;
+    while (g.measureText(P.name).width > W - 120 && fs > 50) { fs -= 4; g.font = `700 ${fs}px Vodafone, sans-serif`; }
     g.fillText(P.name, W / 2, 840);
     g.font = "400 44px Vodafone, sans-serif"; g.globalAlpha = 0.9; g.fillText(P.line, W / 2, 920); g.globalAlpha = 1;
     // score pill
@@ -271,7 +288,7 @@
 
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const file = new File([blob], "my-2026-rewind.png", { type: "image/png" });
-    const text = `I'm a ${P.name} ${P.emoji} — ${p.score}/5 on my 2026 Rewind with Vodafone Cash!`;
+    const text = `My 2026 Rewind persona: \u2068${P.name}\u2069 ${P.emoji} ${p.score}/5 with Vodafone Cash!`;
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
       if (navigator.share) { await navigator.share({ text, url: location.origin + location.pathname }); return; }
@@ -376,7 +393,7 @@
   ];
   const earnCard = () => {
     const e = earnings();
-    const P = state.persona && PERSONAS[state.persona.score];
+    const P = state.persona && personaOf(state.persona.score);
     const tile = (icon, val, pre, label) => `<div class="et">
         ${icon}<span class="ev">${pre}<span data-tween="${val}">${val.toLocaleString("en")}</span></span><span class="el">${label}</span>
       </div>`;
@@ -385,7 +402,7 @@
           <div class="card earn">
             <button class="earn-persona press" data-act="persona" aria-label="${P ? `Your 2026 persona: ${P.name}` : "Play 2026 Rewind"}">
               <span class="ep-emoji ${P ? "" : "empty"}">${P ? P.emoji : "🎁"}</span>
-              <span class="ep-txt"><small>${P ? "Your 2026 persona" : "2026 Rewind"}</small><b>${P ? P.name : "Play to unlock your persona"}</b></span>
+              <span class="ep-txt"><small>${P ? "Your 2026 persona" : "2026 Rewind"}</small>${P ? `<b class="ar" lang="ar"><bdi>${P.name}</bdi></b>` : "<b>Play to unlock your persona</b>"}</span>
               <img class="chev" src="${IMG}icon_chevron_right.svg" alt="">
             </button>
             <div class="earn-label">Total earned in the promo</div>
@@ -980,7 +997,7 @@
       const n = top().q || 0;
       if (n < QUIZ.length - 1) { push({ s: "question", q: n + 1 }); return; }
       const ok = QUIZ.map((x, i) => !!(state.quiz[i] && state.quiz[i].conf && state.quiz[i].sel === x.correct));
-      savePersona({ score: ok.filter(Boolean).length, ok });
+      savePersona({ score: ok.filter(Boolean).length, cohort: COHORT, ok });
       push({ s: "results" });
     },
     // "Skip for now" leaves the whole Rewind and opens the main promo; it can be played later from there.
